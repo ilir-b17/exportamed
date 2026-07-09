@@ -25,9 +25,9 @@ export function OrderSuccessPage({ navigateTo }: { navigateTo: (page: Page) => v
       </div>
       <h1 className="text-2xl font-bold text-slate-900 mb-2">Order received</h1>
       <p className="text-slate-600 leading-relaxed mb-8">
-        Thank you — your payment was processed securely by Stripe and a receipt has been
-        emailed to you. Our trade desk will confirm dispatch shortly. For questions,
-        contact{' '}
+        Thank you — your order is confirmed and a receipt has been emailed to you. If you
+        chose a monthly refill, your plan is now active and you can manage or cancel it any
+        time. Our trade desk will confirm dispatch shortly. For questions, contact{' '}
         <a
           href="mailto:office@exportamed.com"
           className="font-semibold text-blue-900 hover:underline"
