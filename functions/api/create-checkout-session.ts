@@ -35,11 +35,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       );
     }
 
-    const body = (await request.json().catch(() => ({}))) as {
-      items?: CartInput[];
-      recurring?: boolean;
-    };
-    const cart = computeCart(body?.items ?? [], { recurring: body?.recurring === true });
+    const body = (await request.json().catch(() => ({}))) as { items?: CartInput[] };
+    const cart = computeCart(body?.items ?? []);
     if (cart.error) {
       return json({ error: cart.error }, 400);
     }

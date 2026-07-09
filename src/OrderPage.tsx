@@ -10,7 +10,6 @@ import {
   Plus,
   Trash2,
   ShoppingCart,
-  ShoppingBag,
   Search,
   X,
   Info,
@@ -27,9 +26,11 @@ import {
   RECURRING_DISCOUNT_PCT,
   computeCart,
   amountToFreeShippingCents,
+  unitAmountCentsFor,
   toCents,
   formatUsd,
   type OrderProduct,
+  type OrderType,
   type CartInput,
 } from '../shared/checkout';
 import type { Page } from './App';
@@ -38,16 +39,54 @@ interface CartLine {
   sku: string;
   shape?: string;
   size?: string;
+  orderType: OrderType;
   quantity: number;
 }
 
-const lineKey = (l: { sku: string; shape?: string; size?: string }) =>
-  `${l.sku}|${l.shape ?? ''}|${l.size ?? ''}`;
+// A line is uniquely identified by product + variant + order type, so the same
+// bur can sit in the cart once as monthly and once as one-time.
+const lineKey = (l: { sku: string; shape?: string; size?: string; orderType: OrderType }) =>
+  `${l.sku}|${l.shape ?? ''}|${l.size ?? ''}|${l.orderType}`;
 
 const TIER_BADGE: Record<string, string> = {
   value: 'bg-slate-100 text-slate-600 border-slate-200',
   premium: 'bg-blue-50 text-blue-900 border-blue-100',
 };
+
+/** Monthly (default, nudged) vs one-time segmented control. */
+function OrderTypeToggle({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: OrderType;
+  onChange: (v: OrderType) => void;
+  compact?: boolean;
+}) {
+  const pad = compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]';
+  const opts: { v: OrderType; label: string }[] = [
+    { v: 'monthly', label: `Monthly −${RECURRING_DISCOUNT_PCT}%` },
+    { v: 'one-time', label: 'One-time' },
+  ];
+  return (
+    <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5">
+      {opts.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          onClick={() => onChange(o.v)}
+          className={`${pad} font-bold rounded transition-all cursor-pointer border-none ${
+            value === o.v
+              ? 'bg-white text-blue-950 shadow-sm'
+              : 'bg-transparent text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Small selectable chips for a variant option (shape / size). */
 function OptionChips({
@@ -98,12 +137,16 @@ function ProductCard({
 }) {
   const [shape, setShape] = useState<string | undefined>(product.shapes?.[0]);
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
+  const [orderType, setOrderType] = useState<OrderType>('monthly'); // default nudge
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
-  const unitCents = toCents(product.pricePerPack);
+
+  const baseCents = toCents(product.pricePerPack);
+  const unitCents = unitAmountCentsFor(product, orderType);
+  const isMonthly = orderType === 'monthly';
 
   const add = () => {
-    onAdd({ sku: product.sku, shape, size, quantity: qty });
+    onAdd({ sku: product.sku, shape, size, orderType, quantity: qty });
     setQty(1);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
@@ -111,7 +154,6 @@ function ProductCard({
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-      {/* Image placeholder */}
       <div className="relative aspect-[4/3] bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
         <img
           src={product.image}
@@ -137,11 +179,20 @@ function ProductCard({
           <p className="mt-1 text-xs text-slate-500 leading-relaxed">{product.description}</p>
           <p className="mt-2 text-xs text-slate-400">
             {product.packSize} ·{' '}
-            <span className="font-semibold text-slate-800">{formatUsd(unitCents)}</span> / pack
+            {isMonthly ? (
+              <>
+                <span className="font-semibold text-slate-800">{formatUsd(unitCents)}</span>
+                <span className="line-through text-slate-400 ml-1">{formatUsd(baseCents)}</span>
+                <span className="text-emerald-700 font-semibold ml-1">/ pack</span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-slate-800">{formatUsd(baseCents)}</span> / pack
+              </>
+            )}
           </p>
         </div>
 
-        {/* Variant selectors */}
         {(product.shapes?.length || product.sizes?.length) && (
           <div className="space-y-3">
             {product.shapes?.length ? (
@@ -152,6 +203,14 @@ function ProductCard({
             ) : null}
           </div>
         )}
+
+        {/* Order type */}
+        <div>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Delivery
+          </span>
+          <OrderTypeToggle value={orderType} onChange={setOrderType} />
+        </div>
 
         {/* Quantity + add */}
         <div className="mt-auto flex items-center gap-3 pt-1">
@@ -199,7 +258,7 @@ function ProductCard({
               </>
             ) : (
               <>
-                <Plus className="h-4 w-4" /> Add to order
+                <Plus className="h-4 w-4" /> Add {isMonthly ? 'monthly' : 'one-time'}
               </>
             )}
           </button>
@@ -209,11 +268,16 @@ function ProductCard({
   );
 }
 
-export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => void }) {
-  // Cart + order type live only in memory (no localStorage / sessionStorage).
+export default function OrderPage({
+  navigateTo,
+  initialQuery,
+}: {
+  navigateTo: (page: Page) => void;
+  initialQuery?: string;
+}) {
+  // Cart lives only in this component's memory (no localStorage / sessionStorage).
   const [cart, setCart] = useState<CartLine[]>([]);
-  const [recurring, setRecurring] = useState(true); // default to the recurring plan
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const [category, setCategory] = useState<string>('All');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -246,32 +310,50 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
       ),
     );
 
-  const removeLine = (key: string) =>
-    setCart((prev) => prev.filter((l) => lineKey(l) !== key));
+  const removeLine = (key: string) => setCart((prev) => prev.filter((l) => lineKey(l) !== key));
+
+  // Switch a line's order type, merging into an existing matching line if any.
+  const setLineType = (key: string, orderType: OrderType) =>
+    setCart((prev) => {
+      const idx = prev.findIndex((l) => lineKey(l) === key);
+      if (idx < 0) return prev;
+      const moved = { ...prev[idx], orderType };
+      const movedKey = lineKey(moved);
+      const rest = prev.filter((_, i) => i !== idx);
+      const dupIdx = rest.findIndex((l) => lineKey(l) === movedKey);
+      if (dupIdx >= 0) {
+        const next = [...rest];
+        next[dupIdx] = {
+          ...next[dupIdx],
+          quantity: Math.min(MAX_QUANTITY_PER_LINE, next[dupIdx].quantity + moved.quantity),
+        };
+        return next;
+      }
+      // preserve position
+      const next = [...prev];
+      next[idx] = moved;
+      return next;
+    });
 
   const items: CartInput[] = useMemo(
-    () => cart.map(({ sku, shape, size, quantity }) => ({ sku, shape, size, quantity })),
+    () => cart.map(({ sku, shape, size, orderType, quantity }) => ({ sku, shape, size, orderType, quantity })),
     [cart],
   );
   const hasItems = items.length > 0;
+  const comp = useMemo(() => (hasItems ? computeCart(items) : null), [items, hasItems]);
 
-  const oneTime = useMemo(
-    () => (hasItems ? computeCart(items, { recurring: false }) : null),
-    [items, hasItems],
+  const monthlySavingsCents = useMemo(
+    () =>
+      cart.reduce((sum, l) => {
+        if (l.orderType !== 'monthly') return sum;
+        const p = PRODUCTS.find((x) => x.sku === l.sku);
+        if (!p) return sum;
+        return sum + (toCents(p.pricePerPack) - unitAmountCentsFor(p, 'monthly')) * l.quantity;
+      }, 0),
+    [cart],
   );
-  const monthly = useMemo(
-    () => (hasItems ? computeCart(items, { recurring: true }) : null),
-    [items, hasItems],
-  );
-  const active = recurring ? monthly : oneTime;
 
-  const subtotalCents = active?.subtotalCents ?? 0;
-  const shippingCents = active?.shippingCents ?? 0;
-  const totalCents = active?.totalCents ?? 0;
-  const savingsCents =
-    oneTime && monthly ? Math.max(0, oneTime.totalCents - monthly.totalCents) : 0;
-  const toFreeShipping = amountToFreeShippingCents(oneTime?.subtotalCents ?? 0);
-  const itemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
+  const toFreeShipping = amountToFreeShippingCents(comp?.oneTimeSubtotalCents ?? 0);
 
   const filtered: OrderProduct[] = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -292,7 +374,7 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, recurring }),
+        body: JSON.stringify({ items }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
@@ -304,6 +386,9 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
       setSubmitting(false);
     }
   }
+
+  const hasMonthly = comp?.hasMonthly ?? false;
+  const hasOneTime = comp?.hasOneTime ?? false;
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -323,9 +408,9 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
             Place an Order
           </h1>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-3xl">
-            Pick your shapes and sizes, choose one-time or a money-saving monthly refill, and
-            check out securely. Payment is handled entirely by Stripe — card details never touch
-            our systems. US shipping only.
+            Choose shapes and sizes, and set each item to a money-saving monthly refill or a
+            one-time buy — mix freely in one order. Checkout is handled entirely by Stripe;
+            card details never touch our systems. US shipping only.
           </p>
         </div>
       </section>
@@ -346,7 +431,6 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Catalog: search + filters + product grid */}
             <div className="lg:col-span-8">
-              {/* Search */}
               <div className="relative mb-4">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                 <input
@@ -367,14 +451,11 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
                 )}
               </div>
 
-              {/* Category filter chips */}
               <div className="flex flex-wrap gap-2 mb-6">
                 {['All', ...CATEGORIES].map((cat) => {
                   const selected = category === cat;
                   const count =
-                    cat === 'All'
-                      ? PRODUCTS.length
-                      : PRODUCTS.filter((p) => p.category === cat).length;
+                    cat === 'All' ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === cat).length;
                   return (
                     <button
                       key={cat}
@@ -395,9 +476,7 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
                 <div className="text-center py-16 bg-white border border-slate-200 rounded-xl">
                   <Info className="h-10 w-10 text-slate-300 mx-auto mb-3" />
                   <h3 className="text-base font-bold text-slate-900 mb-1">No matching products</h3>
-                  <p className="text-sm text-slate-500 mb-5">
-                    Try a different search or category.
-                  </p>
+                  <p className="text-sm text-slate-500 mb-5">Try a different search or category.</p>
                   <button
                     onClick={() => {
                       setQuery('');
@@ -422,228 +501,172 @@ export default function OrderPage({ navigateTo }: { navigateTo: (page: Page) => 
 
             {/* Order summary */}
             <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-24 space-y-4">
-                {/* Order-type choice */}
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                  <h2 className="text-sm font-bold text-slate-900 mb-3">How would you like to order?</h2>
-                  <div className="space-y-3">
-                    {/* Recurring — recommended, pre-selected */}
-                    <button
-                      type="button"
-                      onClick={() => setRecurring(true)}
-                      className={`relative w-full text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
-                        recurring
-                          ? 'border-blue-900 bg-blue-50/60 shadow-sm'
-                          : 'border-slate-200 bg-white hover:border-blue-300'
-                      }`}
-                    >
-                      <span className="absolute -top-2.5 right-3 bg-blue-950 text-white text-[9px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full">
-                        Recommended
-                      </span>
-                      <div className="flex items-start gap-3">
-                        <div className="mt-0.5 h-9 w-9 shrink-0 rounded-lg bg-blue-100 text-blue-950 flex items-center justify-center">
-                          <Repeat className="h-4.5 w-4.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-slate-900">Monthly auto-refill</span>
-                          </div>
-                          <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                            Save {RECURRING_DISCOUNT_PCT}% + free shipping, every delivery
-                          </p>
-                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Never run out of chairside essentials — delivered monthly, pause or
-                            cancel anytime.
-                          </p>
-                          {hasItems && monthly && (
-                            <div className="mt-2 flex items-baseline gap-2">
-                              <span className="text-lg font-extrabold text-slate-900">
-                                {formatUsd(monthly.totalCents)}
-                                <span className="text-xs font-semibold text-slate-400">/mo</span>
-                              </span>
-                              {savingsCents > 0 && (
-                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-1.5 py-0.5">
-                                  save {formatUsd(savingsCents)}/mo
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* One-time */}
-                    <button
-                      type="button"
-                      onClick={() => setRecurring(false)}
-                      className={`w-full text-left rounded-xl border-2 p-4 transition-all cursor-pointer ${
-                        !recurring
-                          ? 'border-blue-900 bg-blue-50/60 shadow-sm'
-                          : 'border-slate-200 bg-white hover:border-blue-300'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="mt-0.5 h-9 w-9 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-                          <ShoppingBag className="h-4.5 w-4.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-sm font-bold text-slate-900">One-time order</span>
-                          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                            Pay as you go. Full price, {formatUsd(800)} shipping under{' '}
-                            {formatUsd(15000)}.
-                          </p>
-                          {hasItems && oneTime && (
-                            <div className="mt-2 text-lg font-extrabold text-slate-900">
-                              {formatUsd(oneTime.totalCents)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  </div>
+              <div className="lg:sticky lg:top-24 bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <div className="flex items-center gap-2 text-slate-900">
+                  <ShoppingCart className="h-5 w-5 text-blue-950" />
+                  <h2 className="text-lg font-bold">Order Summary</h2>
                 </div>
 
-                {/* Cart + totals */}
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
-                  <div className="flex items-center gap-2 text-slate-900">
-                    <ShoppingCart className="h-5 w-5 text-blue-950" />
-                    <h2 className="text-lg font-bold">Order Summary</h2>
-                  </div>
-
-                  {hasItems ? (
-                    <div className="space-y-3 border-b border-slate-100 pb-4">
-                      {cart.map((l, idx) => {
-                        const key = lineKey(l);
-                        const product = PRODUCTS.find((p) => p.sku === l.sku)!;
-                        // Use the active computation's line total so recurring lines
-                        // show the discounted price and sum to the subtotal.
-                        const lineTotalCents =
-                          active?.lines[idx]?.lineTotalCents ??
-                          toCents(product.pricePerPack) * l.quantity;
-                        const variant = [l.shape, l.size].filter(Boolean).join(' / ');
-                        return (
-                          <div key={key} className="flex gap-3">
-                            <img
-                              src={product.image}
-                              alt=""
-                              className="h-12 w-12 rounded object-contain bg-slate-50 border border-slate-100 shrink-0"
-                              referrerPolicy="no-referrer"
-                            />
-                            <div className="flex-grow min-w-0">
-                              <p className="text-xs font-bold text-slate-800 leading-snug truncate">
-                                {product.name.split(' — ')[0]}
-                              </p>
-                              {variant && (
-                                <p className="text-[11px] text-slate-500 truncate">{variant}</p>
-                              )}
-                              <div className="mt-1 flex items-center gap-2">
-                                <div className="inline-flex items-center rounded border border-slate-200 overflow-hidden">
-                                  <button
-                                    onClick={() => setLineQty(key, l.quantity - 1)}
-                                    aria-label="Decrease"
-                                    className="h-7 w-7 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer border-none bg-transparent"
-                                  >
-                                    <Minus className="h-3 w-3" />
-                                  </button>
-                                  <span className="w-7 text-center text-xs font-semibold text-slate-900 tabular-nums">
-                                    {l.quantity}
-                                  </span>
-                                  <button
-                                    onClick={() => setLineQty(key, l.quantity + 1)}
-                                    aria-label="Increase"
-                                    className="h-7 w-7 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer border-none bg-transparent"
-                                  >
-                                    <Plus className="h-3 w-3" />
-                                  </button>
-                                </div>
+                {hasItems ? (
+                  <div className="space-y-3 border-b border-slate-100 pb-4">
+                    {cart.map((l, idx) => {
+                      const key = lineKey(l);
+                      const product = PRODUCTS.find((p) => p.sku === l.sku)!;
+                      const lineTotalCents =
+                        comp?.lines[idx]?.lineTotalCents ??
+                        unitAmountCentsFor(product, l.orderType) * l.quantity;
+                      const variant = [l.shape, l.size].filter(Boolean).join(' / ');
+                      return (
+                        <div key={key} className="flex gap-3">
+                          <img
+                            src={product.image}
+                            alt=""
+                            className="h-12 w-12 rounded object-contain bg-slate-50 border border-slate-100 shrink-0"
+                            referrerPolicy="no-referrer"
+                          />
+                          <div className="flex-grow min-w-0">
+                            <p className="text-xs font-bold text-slate-800 leading-snug truncate">
+                              {product.name.split(' — ')[0]}
+                            </p>
+                            {variant && <p className="text-[11px] text-slate-500 truncate">{variant}</p>}
+                            <div className="mt-1 flex items-center gap-2">
+                              <div className="inline-flex items-center rounded border border-slate-200 overflow-hidden">
                                 <button
-                                  onClick={() => removeLine(key)}
-                                  aria-label="Remove item"
-                                  className="text-slate-400 hover:text-red-600 cursor-pointer border-none bg-transparent p-1"
+                                  onClick={() => setLineQty(key, l.quantity - 1)}
+                                  aria-label="Decrease"
+                                  className="h-7 w-7 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer border-none bg-transparent"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span className="w-7 text-center text-xs font-semibold text-slate-900 tabular-nums">
+                                  {l.quantity}
+                                </span>
+                                <button
+                                  onClick={() => setLineQty(key, l.quantity + 1)}
+                                  aria-label="Increase"
+                                  className="h-7 w-7 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer border-none bg-transparent"
+                                >
+                                  <Plus className="h-3 w-3" />
                                 </button>
                               </div>
+                              <button
+                                onClick={() => removeLine(key)}
+                                aria-label="Remove item"
+                                className="text-slate-400 hover:text-red-600 cursor-pointer border-none bg-transparent p-1"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </div>
-                            <div className="text-xs font-bold text-slate-900 tabular-nums shrink-0 text-right">
-                              {formatUsd(lineTotalCents)}
+                            <div className="mt-1.5">
+                              <OrderTypeToggle
+                                value={l.orderType}
+                                onChange={(v) => setLineType(key, v)}
+                                compact
+                              />
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-slate-500 border-b border-slate-100 pb-4">
-                      Your cart is empty. Add products to get started.
-                    </p>
-                  )}
+                          <div className="text-xs font-bold text-slate-900 tabular-nums shrink-0 text-right">
+                            {formatUsd(lineTotalCents)}
+                            {l.orderType === 'monthly' && (
+                              <span className="block text-[9px] font-semibold text-emerald-700">/mo</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500 border-b border-slate-100 pb-4">
+                    Your cart is empty. Add products to get started.
+                  </p>
+                )}
 
-                  <div className="space-y-2 text-sm">
+                {/* Totals */}
+                <div className="space-y-2 text-sm">
+                  {hasOneTime && (
                     <div className="flex justify-between">
                       <span className="text-slate-500">
-                        Subtotal{recurring && hasItems ? ` (−${RECURRING_DISCOUNT_PCT}%)` : ''}
+                        {hasMonthly ? 'One-time items' : 'Subtotal'}
                       </span>
                       <span className="font-semibold text-slate-900 tabular-nums">
-                        {formatUsd(subtotalCents)}
+                        {formatUsd(comp?.oneTimeSubtotalCents ?? 0)}
                       </span>
                     </div>
+                  )}
+                  {hasMonthly && (
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Shipping</span>
+                      <span className="text-slate-500">Monthly items (−{RECURRING_DISCOUNT_PCT}%)</span>
                       <span className="font-semibold text-slate-900 tabular-nums">
-                        {!hasItems ? '—' : shippingCents === 0 ? 'Free' : formatUsd(shippingCents)}
+                        {formatUsd(comp?.monthlySubtotalCents ?? 0)}
+                        <span className="text-xs font-semibold text-slate-400">/mo</span>
                       </span>
                     </div>
-                    {!recurring && hasItems && toFreeShipping > 0 && (
-                      <p className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded px-3 py-2 leading-relaxed">
-                        Add <strong>{formatUsd(toFreeShipping)}</strong> more for free shipping — or
-                        switch to monthly for free shipping now.
-                      </p>
-                    )}
-                    <div className="flex justify-between pt-3 border-t border-slate-100 text-base">
-                      <span className="font-bold text-slate-900">
-                        {recurring ? 'Monthly total' : 'Total'}
-                      </span>
-                      <span className="font-bold text-slate-900 tabular-nums">
-                        {formatUsd(totalCents)}
-                        {recurring && hasItems && (
-                          <span className="text-xs font-semibold text-slate-400">/mo</span>
-                        )}
-                      </span>
-                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Shipping</span>
+                    <span className="font-semibold text-slate-900 tabular-nums">
+                      {!hasItems ? '—' : (comp?.shippingCents ?? 0) === 0 ? 'Free' : formatUsd(comp!.shippingCents)}
+                    </span>
                   </div>
 
-                  {error && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 leading-relaxed">
-                      {error}
+                  {!hasMonthly && hasItems && toFreeShipping > 0 && (
+                    <p className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded px-3 py-2 leading-relaxed">
+                      Add <strong>{formatUsd(toFreeShipping)}</strong> more for free shipping — or set
+                      any item to <strong>monthly</strong> for free shipping now.
                     </p>
                   )}
 
-                  <button
-                    onClick={handleCheckout}
-                    disabled={!hasItems || submitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer border-none"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Redirecting…
-                      </>
-                    ) : recurring ? (
-                      <>
-                        <Repeat className="h-4 w-4" /> Start monthly plan
-                      </>
-                    ) : (
-                      <>Secure checkout{itemCount > 0 ? ` · ${itemCount} pack${itemCount === 1 ? '' : 's'}` : ''}</>
-                    )}
-                  </button>
+                  {hasMonthly && monthlySavingsCents > 0 && (
+                    <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-3 py-2 leading-relaxed">
+                      You’re saving <strong>{formatUsd(monthlySavingsCents)}/mo</strong> with
+                      auto-refill, plus free shipping.
+                    </p>
+                  )}
 
-                  <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>
-                      {recurring
-                        ? 'Billed monthly by Stripe · cancel anytime'
-                        : 'Payments secured by Stripe'}
+                  <div className="flex justify-between pt-3 border-t border-slate-100 text-base">
+                    <span className="font-bold text-slate-900">{hasMonthly ? 'Due today' : 'Total'}</span>
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {formatUsd(comp?.dueTodayCents ?? 0)}
                     </span>
                   </div>
+                  {hasMonthly && (
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Then <strong className="text-slate-700">{formatUsd(comp!.recurringMonthlyCents)}/month</strong>{' '}
+                      for your monthly items, starting next month.
+                    </p>
+                  )}
+                </div>
+
+                {error && (
+                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 leading-relaxed">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  onClick={handleCheckout}
+                  disabled={!hasItems || submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer border-none"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" /> Redirecting…
+                    </>
+                  ) : (
+                    <>
+                      {hasMonthly ? <Repeat className="h-4 w-4" /> : null}
+                      Secure checkout{hasItems ? ` · ${formatUsd(comp?.dueTodayCents ?? 0)}` : ''}
+                    </>
+                  )}
+                </button>
+
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 text-center">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {hasMonthly
+                      ? 'Monthly items renew automatically · cancel anytime · secured by Stripe'
+                      : 'Payments secured by Stripe'}
+                  </span>
                 </div>
               </div>
             </div>
