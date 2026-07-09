@@ -1,0 +1,78 @@
+{
+  "_comment": "PLACEHOLDER CATALOG — sample SKUs and pricing only, NOT the final commercial catalog. Real products, pack sizes, and prices are pending supplier negotiation. Prices are USD per pack. Do NOT ship these to production / live Stripe mode as-is.",
+  "placeholder": true,
+  "products": [
+    {
+      "sku": "ORD-DIA-10",
+      "name": "Diamond Burs — 10 pack (Value)",
+      "description": "Electroplated diamond FG burs for high-speed prep. Everyday value tier.",
+      "packSize": "10 burs per pack",
+      "pricePerPack": 20.0,
+      "tier": "value",
+      "active": true
+    },
+    {
+      "sku": "ORD-DIA-05",
+      "name": "Diamond Burs — 5 pack (Premium)",
+      "description": "Premium natural-diamond FG burs, low vibration, extended cutting life.",
+      "packSize": "5 burs per blister pack",
+      "pricePerPack": 42.0,
+      "tier": "premium",
+      "active": true
+    },
+    {
+      "sku": "ORD-CAR-10",
+      "name": "Tungsten Carbide Burs — 10 pack (Value)",
+      "description": "One-piece carbide operative burs for cavity prep and crown sectioning.",
+      "packSize": "10 burs per pack",
+      "pricePerPack": 18.0,
+      "tier": "value",
+      "active": true
+    },
+    {
+      "sku": "ORD-CAR-05",
+      "name": "Tungsten Carbide Burs — 5 pack (Premium)",
+      "description": "Premium anti-vibration carbide burs with smooth, precise cutting geometry.",
+      "packSize": "5 burs per pack",
+      "pricePerPack": 39.0,
+      "tier": "premium",
+      "active": true
+    },
+    {
+      "sku": "ORD-STL-10",
+      "name": "Steel Burs — 10 pack (Value)",
+      "description": "Hardened surgical-steel burs for dentin removal and low-speed excavation.",
+      "packSize": "10 burs per pack",
+      "pricePerPack": 15.0,
+      "tier": "value",
+      "active": true
+    },
+    {
+      "sku": "ORD-ABR-12",
+      "name": "Abrasives & Polishers — 12 pack (Value)",
+      "description": "Diamond-impregnated silicone polishers for composite and ceramic finishing.",
+      "packSize": "12 polishers per assortment",
+      "pricePerPack": 24.0,
+      "tier": "value",
+      "active": true
+    },
+    {
+      "sku": "ORD-CAD-03",
+      "name": "CAD/CAM Milling Burs — 3 pack (Premium)",
+      "description": "Coated milling burs for zirconia and lithium disilicate lab workflows.",
+      "packSize": "3 burs per autoclavable cassette",
+      "pricePerPack": 45.0,
+      "tier": "premium",
+      "active": true
+    },
+    {
+      "sku": "ORD-PLP-10",
+      "name": "Pulp Extractor Broaches — 10 pack (Value)",
+      "description": "Barbed stainless-steel broaches for safe, intact pulp extirpation.",
+      "packSize": "10 broaches per pack",
+      "pricePerPack": 16.0,
+      "tier": "value",
+      "active": true
+    }
+  ]
+}

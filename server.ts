@@ -1,7 +1,10 @@
 import express from "express";
 import path from "path";
 import dotenv from "dotenv";
+import Stripe from "stripe";
 import { createServer as createViteServer } from "vite";
+import { computeCart, type CartInput } from "./shared/checkout";
+import { buildCheckoutSessionParams } from "./shared/stripe-session";
 
 dotenv.config();
 
@@ -9,6 +12,43 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+
+// Local-dev mirror of the Cloudflare Pages Function
+// functions/api/create-checkout-session.ts. Same shared validation + session
+// builder so behaviour matches production. Env: STRIPE_SECRET_KEY (sk_test_...).
+app.post("/api/create-checkout-session", async (req, res) => {
+  try {
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (!stripeKey) {
+      console.error("[checkout] STRIPE_SECRET_KEY is not configured.");
+      return res.status(503).json({
+        error: "Online checkout is temporarily unavailable. Please try again later.",
+      });
+    }
+
+    const items: CartInput[] = Array.isArray(req.body?.items) ? req.body.items : [];
+    const cart = computeCart(items);
+    if (cart.error) {
+      return res.status(400).json({ error: cart.error });
+    }
+
+    const stripe = new Stripe(stripeKey);
+    const origin =
+      process.env.APP_URL || `${req.protocol}://${req.get("host")}`;
+    const session = await stripe.checkout.sessions.create(
+      buildCheckoutSessionParams(cart, origin),
+    );
+
+    if (!session.url) {
+      return res.status(502).json({ error: "Stripe did not return a checkout URL." });
+    }
+
+    return res.json({ url: session.url });
+  } catch (error: any) {
+    console.error("[checkout] Failed to create session:", error);
+    return res.status(500).json({ error: error?.message || "Failed to start checkout." });
+  }
+});
 
 // API route first: handling direct background email dispatch
 app.post("/api/send-email", async (req, res) => {

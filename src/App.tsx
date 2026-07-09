@@ -36,6 +36,39 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PRODUCTS, CATEGORIES, Product } from './data';
+import OrderPage from './OrderPage';
+import { OrderSuccessPage, OrderCancelledPage } from './OrderResultPages';
+
+export type Page =
+  | 'home'
+  | 'catalogue'
+  | 'privacy'
+  | 'order'
+  | 'order-success'
+  | 'order-cancelled';
+
+// Map the browser URL path to a page. Only the /order routes are URL-addressable
+// (so Stripe's redirect back to /order/success lands correctly); home, catalogue
+// and privacy remain state-only, as before.
+function pageFromPath(): Page {
+  if (typeof window === 'undefined') return 'home';
+  switch (window.location.pathname) {
+    case '/order':
+      return 'order';
+    case '/order/success':
+      return 'order-success';
+    case '/order/cancelled':
+      return 'order-cancelled';
+    default:
+      return 'home';
+  }
+}
+
+const ORDER_PATHS: Partial<Record<Page, string>> = {
+  order: '/order',
+  'order-success': '/order/success',
+  'order-cancelled': '/order/cancelled',
+};
 
 const fadeUpText = {
   hidden: { opacity: 0, y: 24 },
@@ -238,7 +271,7 @@ function InteractiveNetBackground() {
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'catalogue' | 'privacy'>('home');
+  const [currentPage, setCurrentPage] = useState<Page>(pageFromPath());
   const [inquiryType, setInquiryType] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMessageSent, setIsMessageSent] = useState(false);
@@ -258,9 +291,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const navigateTo = (page: 'home' | 'catalogue' | 'privacy') => {
+  // Keep the view in sync with browser back/forward for the /order routes.
+  useEffect(() => {
+    const onPop = () => setCurrentPage(pageFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigateTo = (page: Page) => {
     setCurrentPage(page);
     setMobileMenuOpen(false);
+    // Sync the URL for /order routes; restore "/" for the state-only pages.
+    const targetPath = ORDER_PATHS[page] ?? '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -362,14 +407,20 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
             >
               Buy From Us
             </a>
-            <button 
-              onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }} 
+            <button
+              onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
               className={`text-sm font-medium transition-colors ${currentPage === 'catalogue' ? 'text-blue-900 font-semibold' : 'text-slate-600 hover:text-blue-900'}`}
             >
               Product Catalogue
             </button>
-            <a 
-              href="#contact" 
+            <button
+              onClick={() => navigateTo('order')}
+              className={`text-sm font-medium transition-colors ${currentPage.startsWith('order') ? 'text-blue-900 font-semibold' : 'text-slate-600 hover:text-blue-900'}`}
+            >
+              Order
+            </button>
+            <a
+              href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
               className="text-sm font-medium bg-blue-950 text-white hover:bg-blue-900 transition-colors px-5 py-2.5 rounded shadow-sm"
             >
@@ -417,14 +468,20 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
               >
                 Buy From Us
               </a>
-              <button 
+              <button
                 onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
                 className={`block w-full text-left text-base font-medium ${currentPage === 'catalogue' ? 'text-blue-900 font-semibold' : 'text-slate-600'}`}
               >
                 Product Catalogue
               </button>
-              <a 
-                href="#contact" 
+              <button
+                onClick={() => navigateTo('order')}
+                className={`block w-full text-left text-base font-medium ${currentPage.startsWith('order') ? 'text-blue-900 font-semibold' : 'text-slate-600'}`}
+              >
+                Order
+              </button>
+              <a
+                href="#contact"
                 onClick={(e) => handleNavClick(e, 'contact')}
                 className="block text-center text-sm font-medium bg-blue-950 text-white hover:bg-blue-900 py-3 rounded shadow-sm"
               >
@@ -971,6 +1028,36 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
               </div>
             </section>
           </motion.div>
+        ) : currentPage === 'order' ? (
+          <motion.div
+            key="orderPage"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <OrderPage navigateTo={navigateTo} />
+          </motion.div>
+        ) : currentPage === 'order-success' ? (
+          <motion.div
+            key="orderSuccessPage"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <OrderSuccessPage navigateTo={navigateTo} />
+          </motion.div>
+        ) : currentPage === 'order-cancelled' ? (
+          <motion.div
+            key="orderCancelledPage"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <OrderCancelledPage navigateTo={navigateTo} />
+          </motion.div>
         ) : (
           /* PRIVACY POLICY PAGE */
           <motion.div
@@ -1042,7 +1129,7 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
       </AnimatePresence>
 
       {/* COMPLIANT GENERAL CONTACT SECTION */}
-      {currentPage !== 'privacy' && (
+      {(currentPage === 'home' || currentPage === 'catalogue') && (
       <section id="contact" className="pt-[100px] pb-[100px] bg-white border-t border-slate-200">
         <div className="mx-auto max-w-4xl px-6 lg:px-8">
           <div className="text-center mb-16">
