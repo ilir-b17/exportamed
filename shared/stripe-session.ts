@@ -1,23 +1,22 @@
 /**
  * Builds the Stripe Checkout Session parameters from a validated cart.
  * Shared by both server endpoints so the session config (shipping, custom
- * fields, metadata, redirect URLs, one-time vs recurring) lives in exactly one
- * place. Not imported by the client — only the server endpoints touch Stripe.
+ * fields, metadata, redirect URLs, per-item one-time vs recurring) lives in
+ * exactly one place. Not imported by the client — only the endpoints touch Stripe.
+ *
+ * Mixed carts: when any line is monthly the session runs in `subscription` mode.
+ * Monthly lines carry a recurring interval; one-time lines omit it and Stripe
+ * bills them once on the first invoice.
  */
 import type Stripe from 'stripe';
 import type { CartComputation } from './checkout';
 import { RECURRING_INTERVAL, formatUsd } from './checkout';
 
-/**
- * @param cart    result of computeCart() (already validated server-side)
- * @param origin  request origin, e.g. "https://exportamed.com" — used for the
- *                success/cancel redirect URLs so this is host-agnostic.
- */
 export function buildCheckoutSessionParams(
   cart: CartComputation,
   origin: string,
 ): Stripe.Checkout.SessionCreateParams {
-  const recurring = cart.recurring;
+  const subscriptionMode = cart.mode === 'subscription';
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = cart.lines.map(
     (line) => ({
@@ -29,29 +28,51 @@ export function buildCheckoutSessionParams(
           name: line.name,
           metadata: {
             sku: line.sku,
+            order_type: line.orderType,
             ...(line.shape ? { shape: line.shape } : {}),
             ...(line.size ? { size: line.size } : {}),
           },
         },
-        // A recurring interval turns each line into a subscription item.
-        ...(recurring ? { recurring: { interval: RECURRING_INTERVAL } } : {}),
+        // Only monthly lines are recurring. One-time lines in a subscription
+        // session are billed once on the first invoice.
+        ...(line.orderType === 'monthly'
+          ? { recurring: { interval: RECURRING_INTERVAL } }
+          : {}),
       },
     }),
   );
 
+  const orderType =
+    cart.hasMonthly && cart.hasOneTime
+      ? 'mixed'
+      : cart.hasMonthly
+        ? 'recurring_monthly'
+        : 'one_time';
+
   // Stripe metadata values are strings, max 500 chars each. Keep it compact.
   const cartSummary = cart.lines
-    .map((l) => `${l.quantity}x ${l.sku}${l.shape ? '/' + l.shape : ''}${l.size ? '/' + l.size : ''}`)
+    .map(
+      (l) =>
+        `${l.quantity}x ${l.sku}${l.shape ? '/' + l.shape : ''}${l.size ? '/' + l.size : ''}` +
+        `(${l.orderType === 'monthly' ? 'mo' : '1x'})`,
+    )
     .join(', ')
     .slice(0, 480);
 
+  const metadata: Stripe.MetadataParam = {
+    order_type: orderType,
+    cart_summary: cartSummary,
+    due_today_usd: formatUsd(cart.dueTodayCents),
+    recurring_monthly_usd: formatUsd(cart.recurringMonthlyCents),
+    one_time_usd: formatUsd(cart.oneTimeSubtotalCents),
+    shipping_usd: formatUsd(cart.shippingCents),
+  };
+
   const params: Stripe.Checkout.SessionCreateParams = {
-    mode: recurring ? 'subscription' : 'payment',
+    mode: subscriptionMode ? 'subscription' : 'payment',
     line_items,
-    // US-only shipping address collection (both order types).
-    shipping_address_collection: { allowed_countries: ['US'] },
+    shipping_address_collection: { allowed_countries: ['US'] }, // US-only
     // Email is collected by Stripe Checkout automatically.
-    // Extra required custom field for B2B ordering.
     custom_fields: [
       {
         key: 'clinicpo',
@@ -60,29 +81,18 @@ export function buildCheckoutSessionParams(
         optional: false,
       },
     ],
-    metadata: {
-      order_type: recurring ? 'recurring_monthly' : 'one_time',
-      discount_pct: String(cart.discountPct),
-      cart_summary: cartSummary,
-      subtotal_usd: formatUsd(cart.subtotalCents),
-      shipping_usd: formatUsd(cart.shippingCents),
-      total_usd: formatUsd(cart.totalCents),
-    },
+    metadata,
     success_url: `${origin}/order/success`,
     cancel_url: `${origin}/order/cancelled`,
   };
 
-  if (recurring) {
-    // Recurring orders always ship free, so no shipping line is needed.
-    // Mirror the session metadata onto the subscription for dashboard visibility.
+  if (subscriptionMode) {
+    // Any monthly item => whole order ships free, so no shipping line is needed.
     params.subscription_data = {
-      metadata: {
-        order_type: 'recurring_monthly',
-        cart_summary: cartSummary,
-      },
+      metadata: { order_type: orderType, cart_summary: cartSummary },
     };
   } else {
-    // One-time orders: attach the computed flat/free shipping rate.
+    // All one-time: attach the computed flat/free shipping rate.
     params.shipping_options = [
       {
         shipping_rate_data: {

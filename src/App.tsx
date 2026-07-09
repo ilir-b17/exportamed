@@ -70,6 +70,19 @@ const ORDER_PATHS: Partial<Record<Page, string>> = {
   'order-cancelled': '/order/cancelled',
 };
 
+// Map a showcase product name to a search keyword for the /order page, so
+// "Order now" deep-links to the matching orderable items.
+function orderKeyword(name: string): string {
+  const n = name.toLowerCase();
+  if (n.includes('diamond')) return 'diamond';
+  if (n.includes('carbide')) return 'carbide';
+  if (n.includes('steel')) return 'steel';
+  if (n.includes('polish') || n.includes('abrasive')) return 'polisher';
+  if (n.includes('cad')) return 'cad';
+  if (n.includes('pulp')) return 'pulp';
+  return '';
+}
+
 const fadeUpText = {
   hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }
@@ -272,6 +285,7 @@ function InteractiveNetBackground() {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>(pageFromPath());
+  const [orderQuery, setOrderQuery] = useState('');
   const [inquiryType, setInquiryType] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMessageSent, setIsMessageSent] = useState(false);
@@ -298,8 +312,9 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigateTo = (page: Page) => {
+  const navigateTo = (page: Page, query: string = '') => {
     setCurrentPage(page);
+    setOrderQuery(query);
     setMobileMenuOpen(false);
     // Sync the URL for /order routes; restore "/" for the state-only pages.
     const targetPath = ORDER_PATHS[page] ?? '/';
@@ -314,31 +329,6 @@ export default function App() {
     const element = document.getElementById('contact');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleInquireProduct = (product: Product) => {
-    setInquiryType('catalogue');
-    
-    // Auto-populate message text for B2B procurement
-    const messageField = document.getElementById('message') as HTMLTextAreaElement | null;
-    const bodyText = `Dear ExportaMed Desk,
-
-We are interested in requesting priority export pricing and compliance datasheets for:
-- SKU Reference: ${product.sku}
-- Product: ${product.name}
-- Origin: ${product.origin}
-- Certifications: ${product.certifications.join(', ')}
-
-Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank you.`;
-    
-    if (messageField) {
-      messageField.value = bodyText;
-    }
-    
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -781,16 +771,16 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
                 >
                   <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
                   <div className="space-y-3 text-center md:text-left z-10">
-                    <h3 className="text-xl sm:text-2xl font-bold">Request Full 2026 Inventory & Pricing List</h3>
+                    <h3 className="text-xl sm:text-2xl font-bold">See Live Pricing &amp; Order Online</h3>
                     <p className="text-slate-300 text-sm sm:text-base max-w-2xl font-light">
-                      Secure our wholesale catalogue including precise dynamic SKU pricing, localized certificates, and regional dispatch schedules.
+                      Browse the full range, pick your shapes and sizes, and check out securely — one-time or a money-saving monthly refill.
                     </p>
                   </div>
-                  <button 
-                    onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
+                  <button
+                    onClick={() => navigateTo('order')}
                     className="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded bg-white px-6 py-3.5 text-sm font-bold text-blue-950 shadow-md transition-all hover:bg-slate-100 active:scale-95 z-10 cursor-pointer border-none"
                   >
-                    Request Price List <ArrowRight className="h-4 w-4" />
+                    Order Online <ArrowRight className="h-4 w-4" />
                   </button>
                 </motion.div>
               </div>
@@ -821,35 +811,38 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   <div className="lg:col-span-8">
                     <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-3">
-                      GLOBAL TRADE CATALOGUE • 2026
+                      OUR PRODUCT RANGE
                     </span>
                     <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-                      Explore Our Clinical Inventory
+                      Premium European Dental Instruments
                     </h1>
                     <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-3xl">
-                      High-margin, fully certified B2B medical consumables, laboratory reagents, and clinical protection ready for expedited international dispatch. Filters and search live data below.
+                      A closer look at the rotary instruments and consumables we supply — the
+                      shapes, materials, and certifications behind each range. Ready to buy?
+                      Live pricing and online ordering are on the Order page.
                     </p>
                   </div>
-                  
-                  {/* Dynamic stats banner right on high commercial page */}
-                  <div className="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col justify-between h-full">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-400 tracking-wider uppercase">
-                        <Globe className="h-4 w-4 text-blue-950" /> Logistical Coverage
+
+                  {/* Order online CTA */}
+                  <div className="lg:col-span-4 bg-gradient-to-br from-blue-950 to-slate-900 border border-blue-900 rounded-xl p-6 shadow-sm flex flex-col justify-between h-full text-white">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-blue-200 tracking-wider uppercase">
+                        <Package className="h-4 w-4" /> Order Online
                       </div>
-                      <div className="text-2xl font-bold text-slate-900">
-                        USA, EU, & Emerging Markets
+                      <div className="text-xl font-bold leading-snug">
+                        See live pricing &amp; order in minutes
                       </div>
-                      <p className="text-xs text-slate-500">
-                        We resolve complex cross-border documentation, duty clearing, and secure fast shipping.
+                      <p className="text-xs text-slate-300">
+                        Pick shapes and sizes, choose one-time or a money-saving monthly refill,
+                        and check out securely with Stripe.
                       </p>
                     </div>
-                    <div className="pt-4 border-t border-slate-200 mt-4 flex items-center justify-between text-xs text-slate-600">
-                      <span>Total Active Lines: <strong>12 SKUs</strong></span>
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span> Vetted & Ready
-                      </span>
-                    </div>
+                    <button
+                      onClick={() => navigateTo('order')}
+                      className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded bg-white px-5 py-3 text-sm font-bold text-blue-950 shadow-md transition-all hover:bg-slate-100 active:scale-95 cursor-pointer border-none"
+                    >
+                      Go to Order <ArrowRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1005,14 +998,14 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
 
                         {/* Interactive button choices for B2B desk */}
                         <div className="px-6 pb-6 pt-1 flex gap-2 border-t border-slate-100">
-                          <button 
-                            onClick={() => handleInquireProduct(product)}
+                          <button
+                            onClick={() => navigateTo('order', orderKeyword(product.name))}
                             className="flex-grow inline-flex items-center justify-center gap-1.5 rounded bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold py-3 px-2.5 shadow-sm transition-all cursor-pointer border-none"
                           >
-                            Inquire SKU <ArrowRight className="h-3 w-3 shadow-sm" />
+                            Order now <ArrowRight className="h-3 w-3 shadow-sm" />
                           </button>
-                          
-                          <button 
+
+                          <button
                             onClick={() => setActiveModalProduct(product)}
                             className="inline-flex items-center justify-center rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold py-3 px-3.5 shadow-sm transition-all cursor-pointer"
                             title="View Regulatory Specs"
@@ -1036,7 +1029,7 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <OrderPage navigateTo={navigateTo} />
+            <OrderPage navigateTo={navigateTo} initialQuery={orderQuery} />
           </motion.div>
         ) : currentPage === 'order-success' ? (
           <motion.div
@@ -1397,14 +1390,15 @@ Please provide standard shipping lead times, MOQ, and wholesale pricing. Thank y
                   >
                     Close Sheet
                   </button>
-                  <button 
+                  <button
                     onClick={() => {
+                      const kw = orderKeyword(activeModalProduct.name);
                       setActiveModalProduct(null);
-                      handleInquireProduct(activeModalProduct);
+                      navigateTo('order', kw);
                     }}
                     className="w-full sm:w-auto px-5 py-3 rounded bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer border-none shadow-sm"
                   >
-                    Send Specs to Inquiry <ArrowRight className="h-3.5 w-3.5" />
+                    Order now <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>

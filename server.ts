@@ -27,8 +27,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
     }
 
     const items: CartInput[] = Array.isArray(req.body?.items) ? req.body.items : [];
-    const recurring = req.body?.recurring === true;
-    const cart = computeCart(items, { recurring });
+    const cart = computeCart(items);
     if (cart.error) {
       return res.status(400).json({ error: cart.error });
     }

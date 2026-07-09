@@ -1,20 +1,25 @@
 /**
  * Shared checkout logic — the SINGLE source of truth for prices, variants,
- * shipping, and recurring-order rules.
+ * shipping, and per-item recurring rules.
  *
  * Imported by:
  *  - the client (src/OrderPage.tsx) to render products and the live cart total,
  *  - the Cloudflare Pages Function (functions/api/create-checkout-session.ts), and
  *  - the local Express route (server.ts).
  *
- * The two server endpoints NEVER trust prices, variants, or discounts sent by
- * the browser — they re-run computeCart() against products.json here and build
- * the Stripe session from the result. This module intentionally has no Stripe /
- * server dependency so the client can import it too.
+ * The two server endpoints NEVER trust prices, variants, order types, or
+ * discounts sent by the browser — they re-run computeCart() against
+ * products.json here and build the Stripe session from the result. This module
+ * intentionally has no Stripe / server dependency so the client can import it.
+ *
+ * A cart can MIX one-time and monthly items. When any monthly item is present
+ * the whole order goes through Stripe in `subscription` mode; one-time items are
+ * billed once on the first invoice, monthly items renew each month.
  */
 import catalog from '../products.json';
 
 export type Tier = 'value' | 'premium';
+export type OrderType = 'one-time' | 'monthly';
 
 export interface OrderProduct {
   sku: string;
@@ -26,9 +31,7 @@ export interface OrderProduct {
   pricePerPack: number;
   tier: Tier;
   image: string;
-  /** Selectable shapes, if the product has them (e.g. bur head geometry). */
   shapes?: string[];
-  /** Selectable sizes, if the product has them (e.g. ISO diameter / grit). */
   sizes?: string[];
   active: boolean;
 }
@@ -51,7 +54,7 @@ export const CATEGORIES: string[] = PRODUCTS.reduce<string[]>((acc, p) => {
 export const FREE_SHIPPING_THRESHOLD_CENTS = 15000; // $150.00
 export const FLAT_SHIPPING_CENTS = 800; // $8.00
 
-/** Recurring (monthly) orders: standing discount + always-free shipping. */
+/** Monthly items: standing discount, and any monthly item makes the order ship free. */
 export const RECURRING_DISCOUNT_PCT = 10;
 export const RECURRING_INTERVAL = 'month' as const;
 
@@ -63,31 +66,36 @@ export interface CartInput {
   quantity: number;
   shape?: string;
   size?: string;
+  orderType: OrderType;
 }
 
 export interface ValidatedLine {
   sku: string;
-  /** Display name including the chosen variant, e.g. "Diamond Burs — Round / ISO 012". */
+  /** Display name including the chosen variant. */
   name: string;
   shape?: string;
   size?: string;
+  orderType: OrderType;
   unitAmountCents: number;
   quantity: number;
   lineTotalCents: number;
 }
 
-export interface ComputeOptions {
-  /** When true, apply the recurring discount and free shipping. */
-  recurring?: boolean;
-}
-
 export interface CartComputation {
   lines: ValidatedLine[];
-  subtotalCents: number;
+  hasMonthly: boolean;
+  hasOneTime: boolean;
+  /** Stripe Checkout mode required for this cart. */
+  mode: 'payment' | 'subscription';
+  /** Sum of monthly lines (already discounted). Renews each month. */
+  monthlySubtotalCents: number;
+  /** Sum of one-time lines (full price). Charged once. */
+  oneTimeSubtotalCents: number;
   shippingCents: number;
-  totalCents: number;
-  recurring: boolean;
-  discountPct: number;
+  /** First payment: one-time items + first month of monthly items + shipping. */
+  dueTodayCents: number;
+  /** What recurs every month after the first payment (monthly items only). */
+  recurringMonthlyCents: number;
   /** Set when the cart is invalid; server endpoints return 400 in that case. */
   error?: string;
 }
@@ -96,21 +104,16 @@ export function toCents(dollars: number): number {
   return Math.round(dollars * 100);
 }
 
-export function computeShippingCents(subtotalCents: number, recurring: boolean): number {
-  if (recurring) return 0; // recurring orders always ship free
-  return subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS;
-}
-
-/** How much more is needed to reach free shipping (0 once qualified). */
-export function amountToFreeShippingCents(subtotalCents: number): number {
-  return Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - subtotalCents);
-}
-
-/** Per-pack price for a product, after the recurring discount when applicable. */
-export function unitAmountCentsFor(product: OrderProduct, recurring: boolean): number {
+/** Per-pack price for a product, after the monthly discount when applicable. */
+export function unitAmountCentsFor(product: OrderProduct, orderType: OrderType): number {
   const base = toCents(product.pricePerPack);
-  if (!recurring) return base;
+  if (orderType !== 'monthly') return base;
   return Math.round((base * (100 - RECURRING_DISCOUNT_PCT)) / 100);
+}
+
+/** How much more of one-time spend is needed to reach free shipping. */
+export function amountToFreeShippingCents(oneTimeSubtotalCents: number): number {
+  return Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - oneTimeSubtotalCents);
 }
 
 function variantLabel(shape?: string, size?: string): string {
@@ -121,17 +124,17 @@ function variantLabel(shape?: string, size?: string): string {
  * Validate a cart against the catalog and compute totals.
  * Pure and runtime-agnostic — safe on Node, Workers, and the browser.
  */
-export function computeCart(items: CartInput[], opts: ComputeOptions = {}): CartComputation {
-  const recurring = opts.recurring ?? false;
-  const discountPct = recurring ? RECURRING_DISCOUNT_PCT : 0;
-
+export function computeCart(items: CartInput[]): CartComputation {
   const empty: CartComputation = {
     lines: [],
-    subtotalCents: 0,
+    hasMonthly: false,
+    hasOneTime: false,
+    mode: 'payment',
+    monthlySubtotalCents: 0,
+    oneTimeSubtotalCents: 0,
     shippingCents: 0,
-    totalCents: 0,
-    recurring,
-    discountPct,
+    dueTodayCents: 0,
+    recurringMonthlyCents: 0,
   };
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -139,12 +142,17 @@ export function computeCart(items: CartInput[], opts: ComputeOptions = {}): Cart
   }
 
   const lines: ValidatedLine[] = [];
-  let subtotalCents = 0;
+  let monthlySubtotalCents = 0;
+  let oneTimeSubtotalCents = 0;
 
   for (const item of items) {
     const sku = item?.sku;
     const quantity = Math.floor(Number(item?.quantity));
+    const orderType: OrderType = item?.orderType === 'monthly' ? 'monthly' : 'one-time';
 
+    if (item?.orderType !== 'monthly' && item?.orderType !== 'one-time') {
+      return { ...empty, error: `Missing order type for ${sku ?? 'an item'}.` };
+    }
     if (!sku || typeof sku !== 'string') {
       return { ...empty, error: 'Cart contains an item with no SKU.' };
     }
@@ -179,9 +187,10 @@ export function computeCart(items: CartInput[], opts: ComputeOptions = {}): Cart
       size = item.size;
     }
 
-    const unitAmountCents = unitAmountCentsFor(product, recurring);
+    const unitAmountCents = unitAmountCentsFor(product, orderType);
     const lineTotalCents = unitAmountCents * quantity;
-    subtotalCents += lineTotalCents;
+    if (orderType === 'monthly') monthlySubtotalCents += lineTotalCents;
+    else oneTimeSubtotalCents += lineTotalCents;
 
     const label = variantLabel(shape, size);
     lines.push({
@@ -189,20 +198,33 @@ export function computeCart(items: CartInput[], opts: ComputeOptions = {}): Cart
       name: label ? `${product.name} — ${label}` : product.name,
       shape,
       size,
+      orderType,
       unitAmountCents,
       quantity,
       lineTotalCents,
     });
   }
 
-  const shippingCents = computeShippingCents(subtotalCents, recurring);
+  const hasMonthly = monthlySubtotalCents > 0;
+  const hasOneTime = oneTimeSubtotalCents > 0;
+  // Any monthly item makes the whole order ship free; otherwise apply the
+  // one-time threshold.
+  const shippingCents = hasMonthly
+    ? 0
+    : oneTimeSubtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS
+      ? 0
+      : FLAT_SHIPPING_CENTS;
+
   return {
     lines,
-    subtotalCents,
+    hasMonthly,
+    hasOneTime,
+    mode: hasMonthly ? 'subscription' : 'payment',
+    monthlySubtotalCents,
+    oneTimeSubtotalCents,
     shippingCents,
-    totalCents: subtotalCents + shippingCents,
-    recurring,
-    discountPct,
+    dueTodayCents: oneTimeSubtotalCents + monthlySubtotalCents + shippingCents,
+    recurringMonthlyCents: monthlySubtotalCents,
   };
 }
 
