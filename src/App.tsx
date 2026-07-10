@@ -397,25 +397,19 @@ export default function App() {
             >
               Buy From Us
             </a>
-            <button
-              onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
-              className={`text-sm font-medium transition-colors ${currentPage === 'catalogue' ? 'text-blue-900 font-semibold' : 'text-slate-600 hover:text-blue-900'}`}
-            >
-              Product Catalogue
-            </button>
-            <button
-              onClick={() => navigateTo('order')}
-              className={`text-sm font-medium transition-colors ${currentPage.startsWith('order') ? 'text-blue-900 font-semibold' : 'text-slate-600 hover:text-blue-900'}`}
-            >
-              Order
-            </button>
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
-              className="text-sm font-medium bg-blue-950 text-white hover:bg-blue-900 transition-colors px-5 py-2.5 rounded shadow-sm"
+              className="text-sm font-medium transition-colors text-slate-600 hover:text-blue-900"
             >
               Contact
             </a>
+            <button
+              onClick={() => navigateTo('order')}
+              className={`text-sm font-medium transition-colors px-5 py-2.5 rounded shadow-sm ${currentPage.startsWith('order') ? 'bg-blue-900 text-white' : 'bg-blue-950 text-white hover:bg-blue-900'}`}
+            >
+              Direct Orders
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -458,25 +452,19 @@ export default function App() {
               >
                 Buy From Us
               </a>
-              <button
-                onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
-                className={`block w-full text-left text-base font-medium ${currentPage === 'catalogue' ? 'text-blue-900 font-semibold' : 'text-slate-600'}`}
-              >
-                Product Catalogue
-              </button>
-              <button
-                onClick={() => navigateTo('order')}
-                className={`block w-full text-left text-base font-medium ${currentPage.startsWith('order') ? 'text-blue-900 font-semibold' : 'text-slate-600'}`}
-              >
-                Order
-              </button>
               <a
                 href="#contact"
                 onClick={(e) => handleNavClick(e, 'contact')}
-                className="block text-center text-sm font-medium bg-blue-950 text-white hover:bg-blue-900 py-3 rounded shadow-sm"
+                className="block text-base font-medium text-slate-600 hover:text-blue-900"
               >
                 Contact
               </a>
+              <button
+                onClick={() => navigateTo('order')}
+                className={`block w-full text-center text-sm font-medium py-3 rounded shadow-sm ${currentPage.startsWith('order') ? 'bg-blue-900 text-white' : 'bg-blue-950 text-white hover:bg-blue-900'}`}
+              >
+                Direct Orders
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -523,7 +511,7 @@ export default function App() {
                     Partner with Us <ArrowRight className="h-4 w-4" />
                   </button>
                   <button 
-                    onClick={() => { setSelectedCategory('All'); navigateTo('catalogue'); }}
+                    onClick={() => { setSelectedCategory('All'); navigateTo('order'); }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-8 py-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                   >
                     View Our Catalogue
@@ -701,7 +689,7 @@ export default function App() {
                   {/* Card 1 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Precision Dental Consumables'); navigateTo('catalogue'); }}
+                    onClick={() => { setSelectedCategory('Precision Dental Consumables'); navigateTo('order'); }}
                     className="bg-white rounded-xl shadow-sm border-[2px] border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-blue-900 shadow-md"
                   >
                     <div>
@@ -722,7 +710,7 @@ export default function App() {
                   {/* Card 2 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Endodontic & Surgical Systems'); navigateTo('catalogue'); }}
+                    onClick={() => { setSelectedCategory('Endodontic & Surgical Systems'); navigateTo('order'); }}
                     className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-emerald-600/40"
                   >
                     <div>
@@ -743,7 +731,7 @@ export default function App() {
                   {/* Card 3 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Clinical Biomaterials & Restoratives'); navigateTo('catalogue'); }}
+                    onClick={() => { setSelectedCategory('Clinical Biomaterials & Restoratives'); navigateTo('order'); }}
                     className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-indigo-600/40"
                   >
                     <div>
@@ -796,228 +784,141 @@ export default function App() {
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
             {/* Header intro of full inventory */}
-            <section className="relative overflow-hidden bg-white border-b border-slate-200 px-6 pt-[140px] pb-16 lg:px-8">
-              {/* Slate styling mesh */}
-              <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e2e8f0_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+            <section className="relative overflow-hidden bg-slate-950 text-white border-b border-slate-200 px-6 pt-[140px] pb-16 lg:px-8">
+              <div className="absolute inset-0 -z-10 bg-[radial-gradient(#334155_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
               
               <div className="mx-auto max-w-7xl">
                 <button 
                   onClick={() => navigateTo('home')}
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-blue-950 mb-6 bg-transparent border-none cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white mb-6 bg-transparent border-none cursor-pointer transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back to Overview
                 </button>
                 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  <div className="lg:col-span-8">
-                    <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-3">
-                      OUR PRODUCT RANGE
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                  <div className="lg:col-span-7">
+                    <span className="text-xs font-bold tracking-widest text-blue-300 uppercase bg-blue-900/40 px-3.5 py-1.5 rounded-full inline-block mb-3 border border-blue-700/50">
+                      B2B Partnerships & Wholesale
                     </span>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-                      Premium European Dental Instruments
+                    <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl mb-4 text-white">
+                      Scalable Instrument Lines for Distributors & Clinics
                     </h1>
-                    <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-3xl">
-                      A closer look at the rotary instruments and consumables we supply — the
-                      shapes, materials, and certifications behind each range. Ready to buy?
-                      Live pricing and online ordering are on the Order page.
+                    <p className="text-base sm:text-lg leading-relaxed text-slate-300 max-w-2xl">
+                      We partner with dental distributors, corporate clinic networks, and educational institutions worldwide. Access our complete lines of premium European-manufactured rotary instruments with dedicated B2B support, white-labeling options, and high-volume pricing.
                     </p>
                   </div>
 
-                  {/* Order online CTA */}
-                  <div className="lg:col-span-4 bg-gradient-to-br from-blue-950 to-slate-900 border border-blue-900 rounded-xl p-6 shadow-sm flex flex-col justify-between h-full text-white">
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-xs font-bold text-blue-200 tracking-wider uppercase">
-                        <Package className="h-4 w-4" /> Order Online
-                      </div>
-                      <div className="text-xl font-bold leading-snug">
-                        See live pricing &amp; order in minutes
-                      </div>
-                      <p className="text-xs text-slate-300">
-                        Pick shapes and sizes, choose one-time or a money-saving monthly refill,
-                        and check out securely with Stripe.
-                      </p>
+                  <div className="lg:col-span-5 relative">
+                    <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl lg:translate-y-12">
+                      <h3 className="text-xl font-bold mb-2">Partner Benefits</h3>
+                      <ul className="space-y-3 mt-4 text-sm text-slate-300">
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> High-volume tiered pricing with substantial margins</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Direct European manufacturing & ISO/FDA certifications</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Custom blister packaging & OEM/ODM white-label options</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Priority fulfillment and dedicated account management</li>
+                      </ul>
+                      <a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="mt-6 w-full block text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded transition-colors">
+                        Inquire About Partnerships
+                      </a>
                     </div>
-                    <button
-                      onClick={() => navigateTo('order')}
-                      className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded bg-white px-5 py-3 text-sm font-bold text-blue-950 shadow-md transition-all hover:bg-slate-100 active:scale-95 cursor-pointer border-none"
-                    >
-                      Go to Order <ArrowRight className="h-4 w-4" />
-                    </button>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* CATALOG FILTERING & PRODUCTS GRID */}
-            <section className="py-12 bg-slate-50 min-h-[600px] border-b border-slate-200">
+            {/* PRODUCT LINES CATALOGUE */}
+            <section className="py-20 bg-slate-50 min-h-[600px] border-b border-slate-200">
               <div className="mx-auto max-w-7xl px-6 lg:px-8">
                 
-                {/* Search & Filter bar layout */}
-                <div className="flex flex-col lg:flex-row gap-4 items-stretch justify-between mb-10 pb-6 border-b border-slate-200">
-                  
-                  {/* Category Chips */}
-                  <div className="flex flex-wrap gap-2 items-center order-2 lg:order-1">
-                    <motion.button 
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: 0.1 }}
-                      onClick={() => setSelectedCategory('All')}
-                      className={`px-4 py-2 text-xs font-bold rounded transition-all cursor-pointer ${
-                        selectedCategory === 'All' 
-                          ? 'bg-blue-950 text-white shadow-sm' 
-                          : 'bg-white text-slate-600 hover:text-blue-950 border border-slate-200'
-                      }`}
-                    >
-                      Show All ({PRODUCTS.length})
-                    </motion.button>
-                    {CATEGORIES.map((cat, idx) => {
-                      const count = PRODUCTS.filter(p => p.category === cat).length;
-                      return (
-                        <motion.button 
-                          key={cat}
-                          initial={{ opacity: 0, y: 10 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.3, delay: 0.1 + ((idx + 1) * 0.05) }}
-                          onClick={() => setSelectedCategory(cat)}
-                          className={`px-4 py-2 text-xs font-bold rounded transition-all cursor-pointer ${
-                            selectedCategory === cat 
-                              ? 'bg-blue-950 text-white shadow-sm' 
-                              : 'bg-white text-slate-600 hover:text-blue-950 border border-slate-200'
-                          }`}
-                        >
-                          {cat} ({count})
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Search box input layout */}
-                  <div className="relative w-full lg:w-96 order-1 lg:order-2 flex items-center">
-                    <Search className="absolute left-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
-                    <input 
-                      type="text" 
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search SKU, key-term, origin..."
-                      className="block w-full pl-10 pr-10 py-2.5 text-sm bg-white rounded border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent shadow-sm outline-none placeholder-slate-400 transition-all"
-                    />
-                    {searchQuery && (
-                      <button 
-                        onClick={() => setSearchQuery('')}
-                        className="absolute right-3 text-slate-400 hover:text-slate-600 bg-transparent border-none cursor-pointer flex items-center justify-center p-1"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
+                <div className="mb-12 max-w-3xl">
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Our Manufacturing Lines</h2>
+                  <p className="mt-2 text-slate-600 text-lg leading-relaxed">
+                    these are placeholder products for testing and ordering flow
+                  </p>
                 </div>
 
-                {/* Empty product fallback state page */}
-                {filteredProducts.length === 0 ? (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="text-center py-20 bg-white border border-slate-200 rounded-xl max-w-xl mx-auto p-8"
-                  >
-                    <Info className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">No Matching SKUs Found</h3>
-                    <p className="text-slate-500 text-sm mb-6 leading-relaxed">
-                      We couldn't locate products fitting search tag "{searchQuery}". Try refining your query or resetting filters.
-                    </p>
-                    <button 
-                      onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
-                      className="inline-flex items-center gap-2 rounded bg-blue-950 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-900 cursor-pointer border-none"
-                    >
-                      Reset All Filters
-                    </button>
-                  </motion.div>
-                ) : (
-                  /* Products layout grid */
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {filteredProducts.map(product => (
+                <div className="space-y-12">
+                  {CATEGORIES.map((category, idx) => {
+                    const categoryProducts = PRODUCTS.filter(p => p.category === category);
+                    if (categoryProducts.length === 0) return null;
+                    
+                    return (
                       <motion.div 
-                        layout
-                        key={product.id}
-                        initial={{ opacity: 0, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        whileHover={{ y: -4 }}
-                        className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between transition-all group"
+                        key={category}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: idx * 0.1 }}
+                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col md:flex-row"
                       >
-                        {/* Interactive thumbnail & origin tag */}
-                        <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                        <div className="md:w-2/5 relative min-h-[250px] bg-slate-100 p-8 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200 group">
                           <img 
-                            src={product.image} 
-                            alt={product.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            src={categoryProducts[0].image} 
+                            alt={category} 
+                            className="w-full max-w-[200px] object-contain mix-blend-multiply drop-shadow-xl transition-transform duration-500 group-hover:scale-105" 
                             referrerPolicy="no-referrer"
                           />
-                          
-                          {/* Sku overlay branding */}
-                          <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-xs px-2.5 py-1 rounded text-[10px] font-bold tracking-widest text-slate-300 font-mono">
-                            SKU • {product.sku}
+                          <div className="absolute top-4 left-4 bg-white/90 backdrop-blur border border-slate-200 px-3 py-1 rounded text-xs font-bold text-slate-700 uppercase tracking-widest shadow-sm">
+                            {categoryProducts.length}+ Configurations
                           </div>
                         </div>
-
-                        {/* Text summary info */}
-                        <div className="p-6 flex-grow space-y-4">
-                          <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-900 block mb-1.5">
-                              {product.category}
-                            </span>
-                            <h3 className="text-lg font-bold text-slate-900 leading-snug group-hover:text-blue-950 transition-colors">
-                              {product.name}
-                            </h3>
-                          </div>
-                          <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2">
-                            {product.description}
+                        <div className="md:w-3/5 p-8 lg:p-12 flex flex-col justify-center">
+                          <h3 className="text-2xl font-bold text-slate-900 mb-3">{category}</h3>
+                          <p className="text-slate-600 leading-relaxed mb-6">
+                            {category === 'Precision Dental Consumables' && "A comprehensive line of clinical-grade rotary instruments including natural diamond burs, one-piece tungsten carbide, and specialized polishers. Designed for extreme accuracy in all operative procedures."}
+                            {category === 'Laboratory Reagents' && "High-performance milling tools and laboratory rotary instruments optimized for CAD/CAM systems and heavy-duty manual laboratory applications on zirconia and ceramics."}
+                            {category === 'Surgical & Clinical' && "Premium surgical stainless steel operative instruments ensuring exceptional tactile sensitivity and longevity for complex restorative and surgical procedures."}
+                            {category !== 'Precision Dental Consumables' && category !== 'Laboratory Reagents' && category !== 'Surgical & Clinical' && categoryProducts[0].description}
                           </p>
                           
-                          {/* Specifications table inside card */}
-                          <div className="bg-slate-50 border border-slate-150 rounded-lg p-3.5 space-y-2 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-slate-400">Pack Format:</span>
-                              <span className="font-medium text-slate-700 text-right">{product.packSize}</span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                              <div className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">Manufacturing Origin</div>
+                              <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                                <Globe className="h-4 w-4 text-blue-600" /> 
+                                {Array.from(new Set(categoryProducts.map(p => p.origin))).join(', ')}
+                              </div>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-400">Certifications:</span>
-                              <span className="font-semibold text-blue-950 text-right">
-                                {product.certifications.join(', ')}
-                              </span>
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                              <div className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">Certifications</div>
+                              <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                                <ShieldCheck className="h-4 w-4 text-blue-600" /> 
+                                {Array.from(new Set(categoryProducts.flatMap(p => p.certifications))).slice(0, 2).join(', ')}
+                                {categoryProducts.flatMap(p => p.certifications).length > 2 ? '...' : ''}
+                              </div>
                             </div>
-                            <div className="flex justify-between pt-1.5 border-t border-slate-150">
-                              <span className="text-slate-400 font-medium">Core Asset:</span>
-                              <span className="text-slate-600 italic font-medium truncate max-w-[160px]" title={product.keySpec}>
-                                {product.keySpec}
-                              </span>
+                          </div>
+                          
+                          <div>
+                            <div className="text-sm font-semibold text-slate-900 mb-3">Capabilities in this line:</div>
+                            <div className="flex flex-wrap gap-2">
+                              {categoryProducts.slice(0, 4).map(p => (
+                                <span key={p.id} className="inline-flex items-center px-2.5 py-1 rounded bg-blue-50 text-blue-700 text-xs font-medium border border-blue-100">
+                                  {p.name}
+                                </span>
+                              ))}
+                              {categoryProducts.length > 4 && (
+                                <span className="inline-flex items-center px-2.5 py-1 rounded bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
+                                  +{categoryProducts.length - 4} more
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
-
-                        {/* Interactive button choices for B2B desk */}
-                        <div className="px-6 pb-6 pt-1 flex gap-2 border-t border-slate-100">
-                          <button
-                            onClick={() => navigateTo('order', orderKeyword(product.name))}
-                            className="flex-grow inline-flex items-center justify-center gap-1.5 rounded bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold py-3 px-2.5 shadow-sm transition-all cursor-pointer border-none"
-                          >
-                            Order now <ArrowRight className="h-3 w-3 shadow-sm" />
-                          </button>
-
-                          <button
-                            onClick={() => setActiveModalProduct(product)}
-                            className="inline-flex items-center justify-center rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold py-3 px-3.5 shadow-sm transition-all cursor-pointer"
-                            title="View Regulatory Specs"
-                          >
-                            Tech Sheet
-                          </button>
-                        </div>
                       </motion.div>
-                    ))}
-                  </div>
-                )}
+                    )
+                  })}
+                </div>
                 
+                <div className="mt-16 text-center">
+                   <button 
+                     onClick={() => navigateTo('order')} 
+                     className="inline-flex items-center gap-2 text-blue-700 font-bold hover:text-blue-900 transition-colors text-lg"
+                   >
+                     Looking to buy individual items instead? View our retail ordering page <ArrowRight className="h-5 w-5" />
+                   </button>
+                </div>
+
               </div>
             </section>
           </motion.div>
@@ -1029,7 +930,7 @@ export default function App() {
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <OrderPage navigateTo={navigateTo} initialQuery={orderQuery} />
+            <OrderPage navigateTo={navigateTo} initialQuery={orderQuery} onViewProduct={(p) => setActiveModalProduct(p as Product)} />
           </motion.div>
         ) : currentPage === 'order-success' ? (
           <motion.div
@@ -1351,7 +1252,7 @@ export default function App() {
                       SKU: {activeModalProduct.sku}
                     </span>
                     <span className="px-3 py-1 bg-blue-50 border border-blue-100 rounded text-xs font-semibold text-blue-900">
-                      Origin: {activeModalProduct.origin}
+                      Origin: {(activeModalProduct as any).origin || 'EU / Germany'}
                     </span>
                     <span className="px-3 py-1 bg-emerald-50 border border-emerald-100 rounded text-xs font-semibold text-emerald-800">
                       Distribution Hub: Fast dispatch
@@ -1362,7 +1263,7 @@ export default function App() {
                 <div className="space-y-3">
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">TECHNICAL DESCRIPTION</h3>
                   <p className="text-slate-600 text-sm leading-relaxed">
-                    {activeModalProduct.longDescription}
+                    {(activeModalProduct as any).longDescription || activeModalProduct.description}
                   </p>
                 </div>
 
@@ -1374,7 +1275,7 @@ export default function App() {
                   <div className="border border-slate-150 rounded-lg p-4 bg-slate-50">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono">COMPLIANCE CERTIFICATES</h4>
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {activeModalProduct.certifications.map(cert => (
+                      {((activeModalProduct as any).certifications || ['CE Marking', 'ISO 13485']).map((cert: string) => (
                         <span key={cert} className="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">
                           <Check className="h-3 w-3 text-emerald-600" /> {cert}
                         </span>

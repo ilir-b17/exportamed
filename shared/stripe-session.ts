@@ -87,9 +87,23 @@ export function buildCheckoutSessionParams(
   };
 
   if (subscriptionMode) {
+    // Machine-readable snapshot of the monthly lines (sku/qty/unit cents).
+    // The Stripe webhook reads this off renewal invoices to recreate the
+    // order in Zoho Inventory each month. Stripe metadata caps values at
+    // 500 chars; compact keys keep 8 lines well under that.
+    const monthlyCart = JSON.stringify(
+      cart.lines
+        .filter((l) => l.orderType === 'monthly')
+        .map((l) => ({ s: l.sku, q: l.quantity, u: l.unitAmountCents })),
+    );
+
     // Any monthly item => whole order ships free, so no shipping line is needed.
     params.subscription_data = {
-      metadata: { order_type: orderType, cart_summary: cartSummary },
+      metadata: {
+        order_type: orderType,
+        cart_summary: cartSummary,
+        ...(monthlyCart.length <= 500 ? { monthly_cart: monthlyCart } : {}),
+      },
     };
   } else {
     // All one-time: attach the computed flat/free shipping rate.

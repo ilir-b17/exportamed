@@ -1,63 +1,88 @@
-/**
- * PRODUCTION checkout endpoint (Cloudflare Pages Function, Workers runtime).
- *
- * Receives the in-memory cart from the browser, re-validates every SKU and price
- * against products.json server-side (client prices are never trusted), creates a
- * fully Stripe-hosted Checkout Session, and returns its redirect URL.
- *
- * Env var: STRIPE_SECRET_KEY (Stripe TEST secret key, sk_test_...) — set in the
- * Cloudflare Pages dashboard under Settings → Environment variables.
- */
 import Stripe from 'stripe';
 import { computeCart, type CartInput } from '../../shared/checkout';
 import { buildCheckoutSessionParams } from '../../shared/stripe-session';
+import { fetchInventoryStock, type ZohoEnv } from '../../shared/zoho';
 
-interface Env {
+export interface Env {
   STRIPE_SECRET_KEY: string;
+  APP_URL?: string;
+  ZOHO_CLIENT_ID?: string;
+  ZOHO_CLIENT_SECRET?: string;
+  ZOHO_REFRESH_TOKEN?: string;
+  ZOHO_ORGANIZATION_ID?: string;
+  ZOHO_DATACENTER?: string;
 }
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-export const onRequestPost: PagesFunction<Env> = async (context) => {
+export async function onRequestPost({ request, env }: { request: Request, env: Env }) {
   try {
-    const { request, env } = context;
-
-    if (!env.STRIPE_SECRET_KEY) {
-      console.error('[checkout] STRIPE_SECRET_KEY is not configured.');
-      return json(
-        { error: 'Online checkout is temporarily unavailable. Please try again later.' },
-        503,
+    const stripeKey = env.STRIPE_SECRET_KEY;
+    
+    if (!stripeKey) {
+      console.error("[checkout] STRIPE_SECRET_KEY is not configured.");
+      return new Response(
+        JSON.stringify({ error: "Online checkout is temporarily unavailable. Please try again later." }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
       );
     }
-
-    const body = (await request.json().catch(() => ({}))) as { items?: CartInput[] };
-    const cart = computeCart(body?.items ?? []);
-    if (cart.error) {
-      return json({ error: cart.error }, 400);
+    
+    let body: any;
+    try {
+      body = await request.json();
+    } catch (e) {
+      body = {};
     }
-
-    // Workers runtime: use the fetch-based HTTP client instead of Node's http.
-    const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
+    
+    const items: CartInput[] = Array.isArray(body?.items) ? body.items : [];
+    
+    // Fetch inventory for server-side validation
+    let stockMap;
+    try {
+      stockMap = await fetchInventoryStock({
+        ZOHO_CLIENT_ID: env.ZOHO_CLIENT_ID || "",
+        ZOHO_CLIENT_SECRET: env.ZOHO_CLIENT_SECRET || "",
+        ZOHO_REFRESH_TOKEN: env.ZOHO_REFRESH_TOKEN || "",
+        ZOHO_ORGANIZATION_ID: env.ZOHO_ORGANIZATION_ID || "",
+        ZOHO_DATACENTER: env.ZOHO_DATACENTER || "com",
+      });
+    } catch (e) {
+      console.warn("Could not fetch stock for validation:", e);
+    }
+    
+    const cart = computeCart(items, stockMap);
+    
+    if (cart.error) {
+      return new Response(
+        JSON.stringify({ error: cart.error }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    const stripe = new Stripe(stripeKey, {
       httpClient: Stripe.createFetchHttpClient(),
     });
-
-    const origin = new URL(request.url).origin;
+    
+    const origin = env.APP_URL || new URL(request.url).origin;
+    
     const session = await stripe.checkout.sessions.create(
-      buildCheckoutSessionParams(cart, origin),
+      buildCheckoutSessionParams(cart, origin)
     );
-
+    
     if (!session.url) {
-      return json({ error: 'Stripe did not return a checkout URL.' }, 502);
+      return new Response(
+        JSON.stringify({ error: "Stripe did not return a checkout URL." }),
+        { status: 502, headers: { 'Content-Type': 'application/json' } }
+      );
     }
-
-    return json({ url: session.url }, 200);
+    
+    return new Response(
+      JSON.stringify({ url: session.url }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   } catch (error: any) {
-    console.error('[checkout] Failed to create session:', error);
-    return json({ error: error?.message || 'Failed to start checkout.' }, 500);
+    console.error("[checkout] Failed to create session:", error);
+    return new Response(
+      JSON.stringify({ error: error?.message || "Failed to start checkout." }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
   }
-};
+}

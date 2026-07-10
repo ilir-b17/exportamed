@@ -124,7 +124,7 @@ function variantLabel(shape?: string, size?: string): string {
  * Validate a cart against the catalog and compute totals.
  * Pure and runtime-agnostic — safe on Node, Workers, and the browser.
  */
-export function computeCart(items: CartInput[]): CartComputation {
+export function computeCart(items: CartInput[], stockMap?: Record<string, number>): CartComputation {
   const empty: CartComputation = {
     lines: [],
     hasMonthly: false,
@@ -156,6 +156,13 @@ export function computeCart(items: CartInput[]): CartComputation {
     if (!sku || typeof sku !== 'string') {
       return { ...empty, error: 'Cart contains an item with no SKU.' };
     }
+    
+    if (stockMap && stockMap[sku] !== undefined) {
+      if (quantity > stockMap[sku]) {
+        return { ...empty, error: `Insufficient stock for SKU ${sku}. Available: ${stockMap[sku]}.` };
+      }
+    }
+
     if (!Number.isFinite(quantity) || quantity < 1) {
       return { ...empty, error: `Invalid quantity for ${sku}.` };
     }
