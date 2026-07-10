@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Minus,
@@ -131,15 +131,22 @@ function OptionChips({
 function ProductCard({
   product,
   onAdd,
+  onViewProduct,
+  availableStock,
 }: {
   product: OrderProduct;
   onAdd: (line: CartLine) => void;
+  onViewProduct?: (product: OrderProduct) => void;
+  availableStock?: number;
 }) {
   const [shape, setShape] = useState<string | undefined>(product.shapes?.[0]);
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
   const [orderType, setOrderType] = useState<OrderType>('monthly'); // default nudge
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+
+  const maxQty = availableStock !== undefined ? Math.min(availableStock, MAX_QUANTITY_PER_LINE) : MAX_QUANTITY_PER_LINE;
+  const isOutOfStock = availableStock === 0;
 
   const baseCents = toCents(product.pricePerPack);
   const unitCents = unitAmountCentsFor(product, orderType);
@@ -213,55 +220,78 @@ function ProductCard({
         </div>
 
         {/* Quantity + add */}
-        <div className="mt-auto flex items-center gap-3 pt-1">
-          <div className="inline-flex items-center rounded border border-slate-200 bg-white overflow-hidden shrink-0">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
+          <div className="flex items-center gap-3">
+            <div className="inline-flex items-center rounded border border-slate-200 bg-white overflow-hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                disabled={qty <= 1}
+                aria-label="Decrease quantity"
+                className="h-10 w-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-none bg-transparent transition-colors"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={maxQty}
+                value={qty}
+                disabled={isOutOfStock}
+                onChange={(e) =>
+                  setQty(Math.max(1, Math.min(maxQty, parseInt(e.target.value, 10) || 1)))
+                }
+                aria-label="Quantity"
+                className="w-10 h-10 text-center text-sm font-semibold text-slate-900 border-x border-slate-200 outline-none focus:bg-blue-50/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none disabled:opacity-40"
+              />
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                disabled={qty >= maxQty || isOutOfStock}
+                aria-label="Increase quantity"
+                className="h-10 w-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 cursor-pointer border-none bg-transparent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={qty <= 1}
-              aria-label="Decrease quantity"
-              className="h-10 w-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-none bg-transparent transition-colors"
+              onClick={add}
+              disabled={isOutOfStock}
+              className={`flex-grow inline-flex items-center justify-center gap-1.5 rounded px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all cursor-pointer border-none ${
+                justAdded ? 'bg-emerald-600' : (isOutOfStock ? 'bg-slate-400 cursor-not-allowed' : 'bg-blue-950 hover:bg-blue-900')
+              }`}
             >
-              <Minus className="h-4 w-4" />
-            </button>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={MAX_QUANTITY_PER_LINE}
-              value={qty}
-              onChange={(e) =>
-                setQty(Math.max(1, Math.min(MAX_QUANTITY_PER_LINE, parseInt(e.target.value, 10) || 1)))
-              }
-              aria-label="Quantity"
-              className="w-10 h-10 text-center text-sm font-semibold text-slate-900 border-x border-slate-200 outline-none focus:bg-blue-50/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            />
-            <button
-              type="button"
-              onClick={() => setQty((q) => Math.min(MAX_QUANTITY_PER_LINE, q + 1))}
-              aria-label="Increase quantity"
-              className="h-10 w-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 cursor-pointer border-none bg-transparent transition-colors"
-            >
-              <Plus className="h-4 w-4" />
+              {isOutOfStock ? (
+                'Out of Stock'
+              ) : justAdded ? (
+                <>
+                  <Check className="h-4 w-4" /> Added
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" /> Add {isMonthly ? 'monthly' : 'one-time'}
+                </>
+              )}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={add}
-            className={`flex-grow inline-flex items-center justify-center gap-1.5 rounded px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all cursor-pointer border-none ${
-              justAdded ? 'bg-emerald-600' : 'bg-blue-950 hover:bg-blue-900'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="h-4 w-4" /> Added
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" /> Add {isMonthly ? 'monthly' : 'one-time'}
-              </>
-            )}
-          </button>
+          
+          {!isOutOfStock && availableStock !== undefined && availableStock <= 10 && (
+            <p className="text-[10px] font-bold text-orange-600 text-center mt-1">
+              Only {availableStock} left in stock!
+            </p>
+          )}
+          
+          {onViewProduct && (
+            <button
+              type="button"
+              onClick={() => onViewProduct(product)}
+              className="w-full inline-flex items-center justify-center rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold py-2 shadow-sm transition-all cursor-pointer mt-1"
+            >
+              Tech Sheet
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -271,14 +301,43 @@ function ProductCard({
 export default function OrderPage({
   navigateTo,
   initialQuery,
+  onViewProduct,
 }: {
   navigateTo: (page: Page) => void;
   initialQuery?: string;
+  onViewProduct?: (product: OrderProduct) => void;
 }) {
   // Cart lives only in this component's memory (no localStorage / sessionStorage).
   const [cart, setCart] = useState<CartLine[]>([]);
   const [query, setQuery] = useState(initialQuery ?? '');
   const [category, setCategory] = useState<string>('All');
+  
+  const [stockMap, setStockMap] = useState<Record<string, number> | null>(null);
+  
+  useEffect(() => {
+    async function fetchInventory() {
+      try {
+        const res = await fetch('/api/inventory');
+        if (res.ok) {
+          const data = await res.json();
+          setStockMap(data);
+        } else {
+          console.warn("Failed to fetch inventory", await res.text());
+        }
+      } catch (err) {
+        console.warn("Failed to fetch inventory", err);
+      }
+    }
+    fetchInventory();
+  }, []);
+
+  // Sync query when initialQuery prop changes (e.g., clicking "Order now" from Tech Sheet)
+  useEffect(() => {
+    if (initialQuery !== undefined) {
+      setQuery(initialQuery);
+    }
+  }, [initialQuery]);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -340,7 +399,7 @@ export default function OrderPage({
     [cart],
   );
   const hasItems = items.length > 0;
-  const comp = useMemo(() => (hasItems ? computeCart(items) : null), [items, hasItems]);
+  const comp = useMemo(() => (hasItems ? computeCart(items, stockMap || undefined) : null), [items, hasItems, stockMap]);
 
   const monthlySavingsCents = useMemo(
     () =>
@@ -392,26 +451,22 @@ export default function OrderPage({
 
   return (
     <div className="bg-slate-50 min-h-screen">
-      <section className="relative overflow-hidden bg-white border-b border-slate-200 px-6 pt-[140px] pb-12 lg:px-8">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e2e8f0_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-white border-b border-slate-200 px-6 pt-[120px] pb-6 lg:px-8">
+        <div className="mx-auto max-w-7xl flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Direct Orders
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+              Configure your order and checkout securely. US shipping only.
+            </p>
+          </div>
           <button
             onClick={() => navigateTo('home')}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-blue-950 mb-6 bg-transparent border-none cursor-pointer transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-900 bg-transparent border-none cursor-pointer transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Home
           </button>
-          <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-3">
-            ONLINE ORDERING
-          </span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Place an Order
-          </h1>
-          <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-3xl">
-            Choose shapes and sizes, and set each item to a money-saving monthly refill or a
-            one-time buy — mix freely in one order. Checkout is handled entirely by Stripe;
-            card details never touch our systems. US shipping only.
-          </p>
         </div>
       </section>
 
@@ -492,7 +547,7 @@ export default function OrderPage({
                   {filtered.map((product) => (
                     // Wrapper carries the list key (display:contents keeps the grid intact).
                     <div key={product.sku} className="contents">
-                      <ProductCard product={product} onAdd={addToCart} />
+                      <ProductCard product={product} onAdd={addToCart} onViewProduct={onViewProduct} availableStock={stockMap ? stockMap[product.sku] : undefined} />
                     </div>
                   ))}
                 </div>
@@ -611,8 +666,7 @@ export default function OrderPage({
 
                   {!hasMonthly && hasItems && toFreeShipping > 0 && (
                     <p className="text-xs text-blue-800 bg-blue-50 border border-blue-100 rounded px-3 py-2 leading-relaxed">
-                      Add <strong>{formatUsd(toFreeShipping)}</strong> more for free shipping — or set
-                      any item to <strong>monthly</strong> for free shipping now.
+                      Add <strong>{formatUsd(toFreeShipping)}</strong> more for free shipping.
                     </p>
                   )}
 
@@ -642,10 +696,15 @@ export default function OrderPage({
                     {error}
                   </p>
                 )}
+                {comp?.error && !error && (
+                  <p className="text-xs text-orange-700 bg-orange-50 border border-orange-200 rounded px-3 py-2 leading-relaxed">
+                    {comp.error}
+                  </p>
+                )}
 
                 <button
                   onClick={handleCheckout}
-                  disabled={!hasItems || submitting}
+                  disabled={!hasItems || submitting || !!comp?.error}
                   className="w-full inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer border-none"
                 >
                   {submitting ? (
@@ -660,19 +719,45 @@ export default function OrderPage({
                   )}
                 </button>
 
-                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 text-center mt-3">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {hasMonthly
-                      ? 'Monthly items renew automatically · cancel anytime · secured by Stripe'
+                      ? 'Cancel anytime via your email receipt link · Secured by Stripe'
                       : 'Payments secured by Stripe'}
                   </span>
                 </div>
+                {hasMonthly && (
+                  <p className="text-[10px] text-[#151515] leading-relaxed mt-2 text-center bg-slate-50 border border-slate-100 rounded px-2 py-1.5">
+                    <strong>Managing Subscriptions:</strong> You can pause or cancel your monthly items anytime using the Customer Portal link sent in your email. Note: Dropping below the free shipping threshold on future renewals will apply standard shipping rates to those shipments.
+                  </p>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Floating mobile cart checkout bar */}
+      {hasItems && (
+        <div 
+          className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] lg:hidden z-[60] transition-all"
+          style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+        >
+          <button
+            onClick={() => {
+              window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }}
+            className="w-full inline-flex items-center justify-between rounded bg-blue-950 px-5 py-3.5 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition-transform cursor-pointer border-none"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingCart className="h-4 w-4" /> 
+              View Cart ({cart.reduce((s, c) => s + c.quantity, 0)})
+            </span>
+            <span>{formatUsd(comp?.dueTodayCents ?? 0)}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
