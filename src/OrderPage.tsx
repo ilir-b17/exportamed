@@ -189,8 +189,8 @@ function ProductCard({
             {isMonthly ? (
               <>
                 <span className="font-semibold text-slate-800">{formatUsd(unitCents)}</span>
-                <span className="line-through text-slate-400 ml-1">{formatUsd(baseCents)}</span>
-                <span className="text-emerald-700 font-semibold ml-1">/ pack</span>
+                <span className="text-emerald-700 font-semibold ml-1">/ pack monthly</span>
+                <span className="text-slate-400 ml-1">· {formatUsd(baseCents)} one-time</span>
               </>
             ) : (
               <>
@@ -278,8 +278,8 @@ function ProductCard({
           </div>
           
           {!isOutOfStock && availableStock !== undefined && availableStock <= 10 && (
-            <p className="text-[10px] font-bold text-orange-600 text-center mt-1">
-              Only {availableStock} left in stock!
+            <p className="text-[10px] font-bold text-amber-700 text-center mt-1">
+              Only {availableStock} {availableStock === 1 ? 'pack' : 'packs'} in stock
             </p>
           )}
           

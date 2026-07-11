@@ -117,6 +117,11 @@ function InteractiveNetBackground() {
 
     let animationFrameId: number;
     let resizeObserver: ResizeObserver;
+    // Skip the animation loop entirely for users who ask for less motion, and
+    // pause it whenever the hero is scrolled out of view — no reason to burn
+    // battery on an invisible canvas.
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let running = false;
 
     const cellSize = 120; // Wide boxes
     let rows = 0;
@@ -226,7 +231,42 @@ function InteractiveNetBackground() {
         }
       }
 
+      if (running) animationFrameId = requestAnimationFrame(draw);
+    };
+
+    // One motionless frame of the grid for reduced-motion users.
+    const drawStatic = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.15)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const point = points[i][j];
+          if (j < cols - 1) {
+            ctx.beginPath();
+            ctx.moveTo(point.baseX, point.baseY);
+            ctx.lineTo(points[i][j + 1].baseX, points[i][j + 1].baseY);
+            ctx.stroke();
+          }
+          if (i < rows - 1) {
+            ctx.beginPath();
+            ctx.moveTo(point.baseX, point.baseY);
+            ctx.lineTo(points[i + 1][j].baseX, points[i + 1][j].baseY);
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    const startLoop = () => {
+      if (running || prefersReducedMotion) return;
+      running = true;
       animationFrameId = requestAnimationFrame(draw);
+    };
+
+    const stopLoop = () => {
+      running = false;
+      cancelAnimationFrame(animationFrameId);
     };
 
     const handleResize = () => {
@@ -234,6 +274,7 @@ function InteractiveNetBackground() {
         canvas.width = containerRef.current.offsetWidth;
         canvas.height = containerRef.current.offsetHeight;
         initNet();
+        if (prefersReducedMotion) drawStatic();
       }
     };
 
@@ -241,9 +282,16 @@ function InteractiveNetBackground() {
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current);
     }
-    
+
     handleResize();
-    draw();
+
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) startLoop();
+      else stopLoop();
+    });
+    if (containerRef.current) {
+      intersectionObserver.observe(containerRef.current);
+    }
 
     const handleWindowMouseMove = (e: MouseEvent) => {
       if (!canvas) return;
@@ -260,7 +308,8 @@ function InteractiveNetBackground() {
     window.addEventListener('mousemove', handleWindowMouseMove);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener('mousemove', handleWindowMouseMove);
     };
@@ -491,31 +540,37 @@ export default function App() {
                 animate="visible"
                 className="mx-auto max-w-5xl text-center"
               >
-                <motion.div variants={fadeUpText} className="flex flex-col items-center justify-center mb-6">
-                  <Logo className="h-[200px] w-[200px] mb-0 opacity-100 transition-transform duration-300 hover:scale-105 drop-shadow-md" />
-                  <span className="text-[32px] font-bold tracking-tight text-[#68718e]">ExportaMed</span>
+                <motion.div variants={fadeUpText} className="flex flex-col items-center justify-center mb-8">
+                  <Logo className="h-28 w-28 transition-transform duration-300 hover:scale-105 drop-shadow-md" />
                 </motion.div>
-                
+
                 <motion.h1 variants={fadeUpText} className="text-4xl font-bold tracking-tight text-slate-900 sm:text-[54px] mb-6 leading-[1.1] max-w-4xl mx-auto">
-                  Connecting European Manufacturers with High-Growth Markets
+                  European Dental Instruments for the US Market
                 </motion.h1>
                 <motion.p variants={fadeUpText} className="text-lg leading-relaxed text-slate-600 mb-10 max-w-3xl mx-auto font-normal">
-                  We streamline international B2B distribution for premium medical devices and clinical consumables. By handling regulatory compliance, cross-border logistics, and local market access, we build secure, high-yield supply chains for manufacturers and distributors alike.
+                  ExportaMed is the US gateway for European manufacturers of clinical consumables. Clinics and distributors get high-quality, CE-marked rotary instruments — diamond, carbide, and steel burs, polishers, and endodontic consumables — at competitive prices, with import paperwork, customs, and logistics handled end to end.
                 </motion.p>
-                
+
                 <motion.div variants={fadeUpText} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <button 
-                    onClick={() => handleCtaClick('export')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-8 py-4 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-                  >
-                    Partner with Us <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <button 
+                  <button
                     onClick={() => { setSelectedCategory('All'); navigateTo('order'); }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-8 py-4 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer border-none"
+                  >
+                    Order Online <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleCtaClick('export')}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-8 py-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                   >
-                    View Our Catalogue
+                    Partner with Us
                   </button>
+                </motion.div>
+
+                <motion.div variants={fadeUpText} className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 text-xs font-semibold text-slate-500">
+                  <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-blue-900" /> CE-marked · ISO 13485</span>
+                  <span className="inline-flex items-center gap-1.5"><Globe className="h-4 w-4 text-blue-900" /> Made in Europe</span>
+                  <span className="inline-flex items-center gap-1.5"><Ship className="h-4 w-4 text-blue-900" /> Free US shipping over $150</span>
+                  <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-blue-900" /> 10% off monthly refills</span>
                 </motion.div>
               </motion.div>
             </section>
@@ -550,10 +605,10 @@ export default function App() {
                         FOR MANUFACTURERS
                       </span>
                       <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                        Expand Your Market Footprint, Zero Infrastructure Risk
+                        Your Gateway to the US Market
                       </h2>
                       <p className="mt-4 text-lg leading-relaxed text-slate-600">
-                        Expanding in new international markets can strain internal regulatory and sales bandwidth. ExportaMed acts as your dedicated regional export partner.
+                        Entering the US means new regulatory filings, import logistics, and credit risk — without a US entity of your own. ExportaMed takes that on as your dedicated US distribution partner, so you sell into America without building an export department.
                       </p>
                     </div>
 
@@ -564,8 +619,8 @@ export default function App() {
                           <Banknote className="h-5 w-5" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Upfront Capital</h3>
-                          <p className="mt-1 text-sm text-slate-600">We secure transactions with structured, reliable payment terms, absorbing local commercial risks.</p>
+                          <h3 className="text-base font-semibold text-slate-900">Reliable Payment Terms</h3>
+                          <p className="mt-1 text-sm text-slate-600">We buy on structured terms and carry the local commercial risk — you get paid on schedule, not when the end market pays.</p>
                         </div>
                       </div>
 
@@ -575,7 +630,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">We Handle the Paperwork</h3>
-                          <p className="mt-1 text-sm text-slate-600">We handle the local registration filings, translation mandates, and customs clearings in the destination markets.</p>
+                          <p className="mt-1 text-sm text-slate-600">Registration filings, import documentation, and US customs clearance are handled by us.</p>
                         </div>
                       </div>
 
@@ -585,7 +640,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">Brand Protection</h3>
-                          <p className="mt-1 text-sm text-slate-600">We maintain strict control over distribution networks to preserve your premium market positioning.</p>
+                          <p className="mt-1 text-sm text-slate-600">We control which channels carry your products locally, so your pricing and positioning stay intact.</p>
                         </div>
                       </div>
                     </div>
@@ -603,14 +658,14 @@ export default function App() {
                   {/* Copy Column */}
                   <div className="lg:col-span-7 space-y-8">
                     <div>
-                      <span className="text-xs font-bold tracking-widest text-[#54788D] uppercase bg-[#54788D]/10 px-3.5 py-1.5 rounded-full inline-block mb-4">
+                      <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-4">
                         FOR DISTRIBUTORS
                       </span>
                       <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                        Access to Premium Products
+                        Certified European Stock, Without the Middlemen
                       </h2>
                       <p className="mt-4 text-lg leading-relaxed text-slate-600">
-                        Procuring top-tier clinical goods should not mean facing unpredictable lead times or administrative gridlock.
+                        Sourcing clinical consumables shouldn't mean unpredictable lead times and chasing certificates.
                       </p>
                     </div>
 
@@ -621,8 +676,8 @@ export default function App() {
                           <Ship className="h-5 w-5 text-blue-950" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Streamlined Supply Chains</h3>
-                          <p className="mt-1 text-sm text-slate-600">Direct access to certified European manufacturers, eliminating fragmented secondary brokers</p>
+                          <h3 className="text-base font-semibold text-slate-900">Direct from the Factory</h3>
+                          <p className="mt-1 text-sm text-slate-600">We buy straight from certified European manufacturers — no secondary brokers in the chain, so pricing stays competitive.</p>
                         </div>
                       </div>
 
@@ -631,8 +686,8 @@ export default function App() {
                           <FileCheck className="h-5 w-5 text-blue-950" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Regulatory Facilitation</h3>
-                          <p className="mt-1 text-sm text-slate-600">We provide fully compliant documentation sets (DoC, ISO certificates) to guarantee smooth local customs clearance.</p>
+                          <h3 className="text-base font-semibold text-slate-900">Complete Documentation</h3>
+                          <p className="mt-1 text-sm text-slate-600">Every shipment includes its Declaration of Conformity and ISO certificates, ready for customs.</p>
                         </div>
                       </div>
 
@@ -641,8 +696,8 @@ export default function App() {
                           <Award className="h-5 w-5 text-blue-950" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Tailored Portfolios</h3>
-                          <p className="mt-1 text-sm text-slate-600">Specializing in high-rotation clinical goods, from precision diamond drills to advanced dental lab consumables</p>
+                          <h3 className="text-base font-semibold text-slate-900">High-Rotation Consumables</h3>
+                          <p className="mt-1 text-sm text-slate-600">We focus on what clinics reorder constantly — diamond, carbide, and steel burs, polishers, and endodontic instruments.</p>
                         </div>
                       </div>
                     </div>
@@ -674,14 +729,14 @@ export default function App() {
             <section id="catalogue" className="pt-[100px] pb-[100px] bg-slate-50 border-t border-b border-slate-200">
               <div className="mx-auto max-w-7xl px-6 lg:px-8">
                 <div className="mx-auto max-w-3xl text-center mb-16">
-                  <span className="text-xs font-bold tracking-widest text-[#54788D] uppercase bg-[#54788D]/10 px-3.5 py-1.5 rounded-full inline-block mb-3">
-                    OFFERING RANGE
+                  <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-3">
+                    OUR RANGE
                   </span>
                   <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                    Explore Our Core Categories
+                    What We Stock
                   </h2>
                   <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
-                    High-margin, fully certified consumables ready for international dispatch.
+                    CE-marked consumables in stock and ready to ship — every pack traceable to its manufacturer and certificates.
                   </p>
                 </div>
 
@@ -689,16 +744,16 @@ export default function App() {
                   {/* Card 1 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Precision Dental Consumables'); navigateTo('order'); }}
+                    onClick={() => navigateTo('order', 'burs')}
                     className="bg-white rounded-xl shadow-sm border-[2px] border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-blue-900 shadow-md"
                   >
                     <div>
                       <div className="h-12 w-12 rounded-lg bg-blue-50 text-blue-900 flex items-center justify-center mb-6">
                         <Sparkles className="h-6 w-6 text-blue-950" />
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900 mb-3">Precision Rotary Instruments</h3>
+                      <h3 className="text-lg font-bold text-slate-900 mb-3">Diamond, Carbide &amp; Steel Burs</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        Our flagship clinical vertical. We supply premium diamond burs, tungsten carbides, and surgical cutters designed for maximum tactile precision and minimal vibration.
+                        Our core line: electroplated diamond burs, one-piece tungsten carbide, and hardened steel burs — in the shapes and ISO sizes used daily in operative dentistry.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-950">
@@ -710,16 +765,16 @@ export default function App() {
                   {/* Card 2 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Endodontic & Surgical Systems'); navigateTo('order'); }}
+                    onClick={() => navigateTo('order', 'endodontics')}
                     className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-emerald-600/40"
                   >
                     <div>
                       <div className="h-12 w-12 rounded-lg bg-emerald-50 text-emerald-900 flex items-center justify-center mb-6">
                         <Layers className="h-6 w-6 text-emerald-700" />
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900 mb-3">Endodontic & Surgical Systems</h3>
+                      <h3 className="text-lg font-bold text-slate-900 mb-3">Endodontics</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        Advanced clinical solutions for complex procedures, including specialized endodontic files, surgical handpieces, and sterile barrier protocols for implantology.
+                        Barbed stainless-steel broaches for intact pulp removal — the first of a growing endodontic line, expanding as new supplier agreements close.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-700">
@@ -731,16 +786,16 @@ export default function App() {
                   {/* Card 3 */}
                   <motion.div 
                     whileHover={{ y: -4 }}
-                    onClick={() => { setSelectedCategory('Clinical Biomaterials & Restoratives'); navigateTo('order'); }}
+                    onClick={() => navigateTo('order', 'polishers')}
                     className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 flex flex-col justify-between transition-all cursor-pointer hover:border-indigo-600/40"
                   >
                     <div>
                       <div className="h-12 w-12 rounded-lg bg-indigo-50 text-indigo-900 flex items-center justify-center mb-6">
                         <Package className="h-6 w-6 text-indigo-800" />
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900 mb-3">Clinical Biomaterials & Restoratives</h3>
+                      <h3 className="text-lg font-bold text-slate-900 mb-3">Polishers &amp; Abrasives</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        A comprehensive portfolio of professional dental materials, including high-strength composites, impression systems, and bonding agents.
+                        Diamond-impregnated silicone polishers and abrasive assortments for composite and ceramic finishing — coarse grit through high-gloss.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-800">
@@ -833,7 +888,7 @@ export default function App() {
                 <div className="mb-12 max-w-3xl">
                   <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Our Manufacturing Lines</h2>
                   <p className="mt-2 text-slate-600 text-lg leading-relaxed">
-                    these are placeholder products for testing and ordering flow
+                    Sample lines shown for evaluation — the range expands as supplier agreements are finalized.
                   </p>
                 </div>
 
@@ -1027,14 +1082,14 @@ export default function App() {
       <section id="contact" className="pt-[100px] pb-[100px] bg-white border-t border-slate-200">
         <div className="mx-auto max-w-4xl px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-xs font-bold tracking-widest text-[#54788D] uppercase bg-[#54788D]/10 px-3.5 py-1.5 rounded-full inline-block mb-3">
+            <span className="text-xs font-bold tracking-widest text-blue-800 uppercase bg-blue-100/80 px-3.5 py-1.5 rounded-full inline-block mb-3">
               GET STARTED
             </span>
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl mb-4">
-              Let’s Grow Your Business.
+              Tell Us What You Need
             </h2>
             <p className="text-lg leading-relaxed text-slate-600 max-w-2xl mx-auto">
-              Navigating cross-border medical commerce requires more than logistics — it demands absolute regulatory integrity and clinical understanding.
+              A manufacturer looking for export support, or a clinic or distributor sourcing consumables — send the details and we'll reply within one business day.
             </p>
           </div>
           
@@ -1108,7 +1163,7 @@ export default function App() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="company" className="block text-sm font-medium leading-6 text-slate-900">Corporate Entity</label>
+                  <label htmlFor="company" className="block text-sm font-medium leading-6 text-slate-900">Company</label>
                   <div className="mt-2 text-slate-900">
                     <input 
                       type="text" 
@@ -1120,7 +1175,7 @@ export default function App() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium leading-6 text-slate-900">Corporate Email</label>
+                  <label htmlFor="email" className="block text-sm font-medium leading-6 text-slate-900">Work Email</label>
                   <div className="mt-2 text-slate-900">
                     <input 
                       type="email" 
@@ -1155,7 +1210,7 @@ export default function App() {
                       id="message" 
                       rows={6} 
                       className="block w-full rounded border-slate-300 py-3 px-4 text-slate-900 ring-1 ring-inset ring-slate-200 focus:ring-2 focus:ring-inset focus:ring-blue-900 sm:text-sm bg-white transition-all resize-none outline-none font-sans" 
-                      placeholder="Please details your product offerings or geographical requirements..."
+                      placeholder="Products, quantities, or target markets — whatever helps us respond precisely..."
                       required
                     ></textarea>
                   </div>
@@ -1234,7 +1289,7 @@ export default function App() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-slate-950/20" />
                 <div className="absolute bottom-4 left-6">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#54788D] bg-white px-2 py-0.5 rounded-full inline-block mb-1.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-900 bg-white px-2 py-0.5 rounded-full inline-block mb-1.5">
                     {activeModalProduct.category}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight">
@@ -1252,7 +1307,7 @@ export default function App() {
                       SKU: {activeModalProduct.sku}
                     </span>
                     <span className="px-3 py-1 bg-blue-50 border border-blue-100 rounded text-xs font-semibold text-blue-900">
-                      Origin: {(activeModalProduct as any).origin || 'EU / Germany'}
+                      Origin: {(activeModalProduct as any).origin || 'European Union'}
                     </span>
                     <span className="px-3 py-1 bg-emerald-50 border border-emerald-100 rounded text-xs font-semibold text-emerald-800">
                       Distribution Hub: Fast dispatch

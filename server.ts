@@ -11,7 +11,7 @@ import { handleStripeEvent } from "./shared/stripe-webhook";
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 function zohoEnvFromProcess(): ZohoEnv {
   return {
