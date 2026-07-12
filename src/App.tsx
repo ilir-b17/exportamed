@@ -335,7 +335,8 @@ function InteractiveNetBackground() {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>(pageFromPath());
   const [orderQuery, setOrderQuery] = useState('');
-  const [inquiryType, setInquiryType] = useState<string>('');
+  // Manufacturer export is the primary audience — pre-select it in the form.
+  const [inquiryType, setInquiryType] = useState<string>('export');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMessageSent, setIsMessageSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -545,32 +546,25 @@ export default function App() {
                 </motion.div>
 
                 <motion.h1 variants={fadeUpText} className="text-4xl font-bold tracking-tight text-slate-900 sm:text-[54px] mb-6 leading-[1.1] max-w-4xl mx-auto">
-                  European Dental Instruments for the US Market
+                  US market entry for European manufacturers of medical and dental consumables
                 </motion.h1>
                 <motion.p variants={fadeUpText} className="text-lg leading-relaxed text-slate-600 mb-10 max-w-3xl mx-auto font-normal">
-                  ExportaMed is the US gateway for European manufacturers of clinical consumables. Clinics and distributors get high-quality, CE-marked rotary instruments — diamond, carbide, and steel burs, polishers, and endodontic consumables — at competitive prices, with import paperwork, customs, and logistics handled end to end.
+                  ExportaMed is a US-incorporated distribution partner. We buy your products, act as the US importer, carry the local commercial risk, and sell into American clinics — you manufacture, we handle the rest.
                 </motion.p>
 
                 <motion.div variants={fadeUpText} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <button
-                    onClick={() => { setSelectedCategory('All'); navigateTo('order'); }}
+                    onClick={() => handleCtaClick('export')}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded bg-blue-950 px-8 py-4 text-sm font-semibold text-white shadow-md transition-all hover:bg-blue-900 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer border-none"
                   >
-                    Order Online <ArrowRight className="h-4 w-4" />
+                    Partner with us <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
-                    onClick={() => handleCtaClick('export')}
+                    onClick={() => { setSelectedCategory('All'); navigateTo('order'); }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-8 py-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
                   >
-                    Partner with Us
+                    Clinics: order direct
                   </button>
-                </motion.div>
-
-                <motion.div variants={fadeUpText} className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 text-xs font-semibold text-slate-500">
-                  <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-blue-900" /> CE-marked · ISO 13485</span>
-                  <span className="inline-flex items-center gap-1.5"><Globe className="h-4 w-4 text-blue-900" /> Made in Europe</span>
-                  <span className="inline-flex items-center gap-1.5"><Ship className="h-4 w-4 text-blue-900" /> Free US shipping over $150</span>
-                  <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-blue-900" /> 10% off monthly refills</span>
                 </motion.div>
               </motion.div>
             </section>
@@ -630,7 +624,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">We Handle the Paperwork</h3>
-                          <p className="mt-1 text-sm text-slate-600">Registration filings, import documentation, and US customs clearance are handled by us.</p>
+                          <p className="mt-1 text-sm text-slate-600">Registration filings, import documentation, and US customs clearance are handled by us, under our FDA importer registration (expected to take effect Q4 2026).</p>
                         </div>
                       </div>
 
@@ -1113,7 +1107,7 @@ export default function App() {
                 <button 
                   onClick={() => {
                     setIsMessageSent(false);
-                    setInquiryType('');
+                    setInquiryType('export');
                   }}
                   className="px-6 py-3 rounded bg-slate-200 text-sm font-semibold text-slate-900 hover:bg-slate-300 transition-colors"
                 >
