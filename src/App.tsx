@@ -549,7 +549,7 @@ export default function App() {
                   US market entry for European manufacturers of medical and dental consumables
                 </motion.h1>
                 <motion.p variants={fadeUpText} className="text-lg leading-relaxed text-slate-600 mb-10 max-w-3xl mx-auto font-normal">
-                  ExportaMed is a US-incorporated distribution partner. We buy your products, act as the US importer, carry the local commercial risk, and sell into American clinics — you manufacture, we handle the rest.
+                  ExportaMed is a US-incorporated distribution partner. We buy your products, act as the US importer, and sell into American clinics — you manufacture, we handle the US side.
                 </motion.p>
 
                 <motion.div variants={fadeUpText} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -602,7 +602,7 @@ export default function App() {
                         Your Gateway to the US Market
                       </h2>
                       <p className="mt-4 text-lg leading-relaxed text-slate-600">
-                        Entering the US means new regulatory filings, import logistics, and credit risk — without a US entity of your own. ExportaMed takes that on as your dedicated US distribution partner, so you sell into America without building an export department.
+                        Entering the US means new regulatory filings, import logistics, and an unfamiliar commercial landscape — without a US entity of your own. ExportaMed takes that on as your dedicated US distribution partner, so you sell into America without building an export department.
                       </p>
                     </div>
 
@@ -613,8 +613,8 @@ export default function App() {
                           <Banknote className="h-5 w-5" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Reliable Payment Terms</h3>
-                          <p className="mt-1 text-sm text-slate-600">We buy on structured terms and carry the local commercial risk — you get paid on schedule, not when the end market pays.</p>
+                          <h3 className="text-base font-semibold text-slate-900">One US Counterparty</h3>
+                          <p className="mt-1 text-sm text-slate-600">You sell to a single US company on agreed terms — one contract, one invoice, no chasing end customers across the Atlantic.</p>
                         </div>
                       </div>
 
@@ -633,8 +633,8 @@ export default function App() {
                           <TrendingUp className="h-5 w-5" />
                         </div>
                         <div>
-                          <h3 className="text-base font-semibold text-slate-900">Brand Protection</h3>
-                          <p className="mt-1 text-sm text-slate-600">We control which channels carry your products locally, so your pricing and positioning stay intact.</p>
+                          <h3 className="text-base font-semibold text-slate-900">Selective Distribution</h3>
+                          <p className="mt-1 text-sm text-slate-600">Your products are placed deliberately, through channels agreed with you — not dumped into every marketplace.</p>
                         </div>
                       </div>
                     </div>
@@ -681,7 +681,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">Complete Documentation</h3>
-                          <p className="mt-1 text-sm text-slate-600">Every shipment includes its Declaration of Conformity and ISO certificates, ready for customs.</p>
+                          <p className="mt-1 text-sm text-slate-600">Shipments travel with their manufacturer documentation — Declaration of Conformity and ISO certificates.</p>
                         </div>
                       </div>
 
@@ -727,10 +727,10 @@ export default function App() {
                     OUR RANGE
                   </span>
                   <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                    What We Stock
+                    What We Supply
                   </h2>
                   <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
-                    CE-marked consumables in stock and ready to ship — every pack traceable to its manufacturer and certificates.
+                    CE-marked consumables, every pack traceable to its manufacturer and certificates. Launch range available Q4 2026.
                   </p>
                 </div>
 
@@ -853,7 +853,7 @@ export default function App() {
                       Scalable Instrument Lines for Distributors & Clinics
                     </h1>
                     <p className="text-base sm:text-lg leading-relaxed text-slate-300 max-w-2xl">
-                      We partner with dental distributors, corporate clinic networks, and educational institutions worldwide. Access our complete lines of premium European-manufactured rotary instruments with dedicated B2B support, white-labeling options, and high-volume pricing.
+                      We supply dental distributors, clinic networks, and educational institutions, with dedicated B2B support, white-label options, and volume pricing.
                     </p>
                   </div>
 
@@ -861,10 +861,10 @@ export default function App() {
                     <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl lg:translate-y-12">
                       <h3 className="text-xl font-bold mb-2">Partner Benefits</h3>
                       <ul className="space-y-3 mt-4 text-sm text-slate-300">
-                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> High-volume tiered pricing with substantial margins</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> High-volume tiered pricing</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Direct sourcing from FDA-registered European manufacturers (ISO 13485)</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Custom blister packaging & OEM/ODM white-label options</li>
-                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Priority fulfillment and dedicated account management</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Founder-led account management — you deal with a principal, not a ticket queue.</li>
                       </ul>
                       <a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="mt-6 w-full block text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded transition-colors">
                         Inquire About Partnerships
@@ -1312,7 +1312,7 @@ export default function App() {
                       Origin: {(activeModalProduct as any).origin || 'European Union'}
                     </span>
                     <span className="px-3 py-1 bg-emerald-50 border border-emerald-100 rounded text-xs font-semibold text-emerald-800">
-                      Distribution Hub: Fast dispatch
+                      Ships from Illinois
                     </span>
                   </div>
                 </div>
