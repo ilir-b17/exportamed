@@ -33,16 +33,19 @@ export interface OrderProduct {
   image: string;
   shapes?: string[];
   sizes?: string[];
+  grits?: string[];
   active: boolean;
 }
 
 /** Whether the loaded catalog is still placeholder/sample data. */
 export const IS_PLACEHOLDER_CATALOG: boolean = catalog.placeholder === true;
 
-/** Active products only, in catalog order. */
-export const PRODUCTS: OrderProduct[] = (catalog.products as OrderProduct[]).filter(
-  (p) => p.active,
-);
+/**
+ * All catalog products, in catalog order — including inactive ones, which the
+ * storefront renders as "Out of stock — available Q4 2026". computeCart()
+ * refuses to sell inactive products, so both server endpoints stay safe.
+ */
+export const PRODUCTS: OrderProduct[] = catalog.products as OrderProduct[];
 
 /** Distinct categories, in first-seen order — used for the filter chips. */
 export const CATEGORIES: string[] = PRODUCTS.reduce<string[]>((acc, p) => {
@@ -66,6 +69,7 @@ export interface CartInput {
   quantity: number;
   shape?: string;
   size?: string;
+  grit?: string;
   orderType: OrderType;
 }
 
@@ -75,6 +79,7 @@ export interface ValidatedLine {
   name: string;
   shape?: string;
   size?: string;
+  grit?: string;
   orderType: OrderType;
   unitAmountCents: number;
   quantity: number;
@@ -116,8 +121,8 @@ export function amountToFreeShippingCents(oneTimeSubtotalCents: number): number 
   return Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - oneTimeSubtotalCents);
 }
 
-function variantLabel(shape?: string, size?: string): string {
-  return [shape, size].filter(Boolean).join(' / ');
+function variantLabel(shape?: string, size?: string, grit?: string): string {
+  return [shape, size, grit].filter(Boolean).join(' / ');
 }
 
 /**
@@ -177,10 +182,14 @@ export function computeCart(items: CartInput[], stockMap?: Record<string, number
     if (!product) {
       return { ...empty, error: `Unknown or unavailable SKU: ${sku}.` };
     }
+    if (!product.active) {
+      return { ...empty, error: `${product.name} is not yet available to order.` };
+    }
 
     // Validate variants against the catalog (never trust the client).
     let shape: string | undefined;
     let size: string | undefined;
+    let grit: string | undefined;
     if (product.shapes && product.shapes.length > 0) {
       if (!item.shape || !product.shapes.includes(item.shape)) {
         return { ...empty, error: `Please select a valid shape for ${product.name}.` };
@@ -193,18 +202,25 @@ export function computeCart(items: CartInput[], stockMap?: Record<string, number
       }
       size = item.size;
     }
+    if (product.grits && product.grits.length > 0) {
+      if (!item.grit || !product.grits.includes(item.grit)) {
+        return { ...empty, error: `Please select a valid grit for ${product.name}.` };
+      }
+      grit = item.grit;
+    }
 
     const unitAmountCents = unitAmountCentsFor(product, orderType);
     const lineTotalCents = unitAmountCents * quantity;
     if (orderType === 'monthly') monthlySubtotalCents += lineTotalCents;
     else oneTimeSubtotalCents += lineTotalCents;
 
-    const label = variantLabel(shape, size);
+    const label = variantLabel(shape, size, grit);
     lines.push({
       sku: product.sku,
       name: label ? `${product.name} — ${label}` : product.name,
       shape,
       size,
+      grit,
       orderType,
       unitAmountCents,
       quantity,

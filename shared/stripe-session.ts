@@ -31,6 +31,7 @@ export function buildCheckoutSessionParams(
             order_type: line.orderType,
             ...(line.shape ? { shape: line.shape } : {}),
             ...(line.size ? { size: line.size } : {}),
+            ...(line.grit ? { grit: line.grit } : {}),
           },
         },
         // Only monthly lines are recurring. One-time lines in a subscription
@@ -53,7 +54,7 @@ export function buildCheckoutSessionParams(
   const cartSummary = cart.lines
     .map(
       (l) =>
-        `${l.quantity}x ${l.sku}${l.shape ? '/' + l.shape : ''}${l.size ? '/' + l.size : ''}` +
+        `${l.quantity}x ${l.sku}${l.shape ? '/' + l.shape : ''}${l.size ? '/' + l.size : ''}${l.grit ? '/' + l.grit : ''}` +
         `(${l.orderType === 'monthly' ? 'mo' : '1x'})`,
     )
     .join(', ')

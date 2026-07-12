@@ -39,18 +39,27 @@ interface CartLine {
   sku: string;
   shape?: string;
   size?: string;
+  grit?: string;
   orderType: OrderType;
   quantity: number;
 }
 
 // A line is uniquely identified by product + variant + order type, so the same
 // bur can sit in the cart once as monthly and once as one-time.
-const lineKey = (l: { sku: string; shape?: string; size?: string; orderType: OrderType }) =>
-  `${l.sku}|${l.shape ?? ''}|${l.size ?? ''}|${l.orderType}`;
+const lineKey = (l: { sku: string; shape?: string; size?: string; grit?: string; orderType: OrderType }) =>
+  `${l.sku}|${l.shape ?? ''}|${l.size ?? ''}|${l.grit ?? ''}|${l.orderType}`;
 
 const TIER_BADGE: Record<string, string> = {
   value: 'bg-slate-100 text-slate-600 border-slate-200',
   premium: 'bg-blue-50 text-blue-900 border-blue-100',
+};
+
+// ISO-standard grit band colors (labeling convention, not brand content).
+const GRIT_DOT: Record<string, string> = {
+  'Extra Fine': 'bg-yellow-400',
+  'Fine': 'bg-red-500',
+  'Medium': 'bg-blue-600',
+  'Coarse': 'bg-green-600',
 };
 
 /** Monthly (default, nudged) vs one-time segmented control. */
@@ -88,17 +97,20 @@ function OrderTypeToggle({
   );
 }
 
-/** Small selectable chips for a variant option (shape / size). */
+/** Small selectable chips for a variant option (shape / size / grit). */
 function OptionChips({
   label,
   options,
   value,
   onChange,
+  dotClassFor,
 }: {
   label: string;
   options: string[];
   value?: string;
   onChange: (v: string) => void;
+  /** Optional colored indicator per option (used for ISO grit bands). */
+  dotClassFor?: (opt: string) => string | undefined;
 }) {
   return (
     <div>
@@ -108,17 +120,19 @@ function OptionChips({
       <div className="flex flex-wrap gap-1.5">
         {options.map((opt) => {
           const selected = opt === value;
+          const dot = dotClassFor?.(opt);
           return (
             <button
               key={opt}
               type="button"
               onClick={() => onChange(opt)}
-              className={`px-2.5 py-1 text-xs font-semibold rounded border transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded border transition-all cursor-pointer ${
                 selected
                   ? 'bg-blue-950 text-white border-blue-950 shadow-sm'
                   : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400'
               }`}
             >
+              {dot && <span className={`h-2 w-2 rounded-full shrink-0 ${dot}`} />}
               {opt}
             </button>
           );
@@ -141,19 +155,22 @@ function ProductCard({
 }) {
   const [shape, setShape] = useState<string | undefined>(product.shapes?.[0]);
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
+  const [grit, setGrit] = useState<string | undefined>(product.grits?.[0]);
   const [orderType, setOrderType] = useState<OrderType>('monthly'); // default nudge
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
   const maxQty = availableStock !== undefined ? Math.min(availableStock, MAX_QUANTITY_PER_LINE) : MAX_QUANTITY_PER_LINE;
-  const isOutOfStock = availableStock === 0;
+  // Inactive products stay visible in the catalog but cannot be ordered.
+  const isInactive = !product.active;
+  const isOutOfStock = isInactive || availableStock === 0;
 
   const baseCents = toCents(product.pricePerPack);
   const unitCents = unitAmountCentsFor(product, orderType);
   const isMonthly = orderType === 'monthly';
 
   const add = () => {
-    onAdd({ sku: product.sku, shape, size, orderType, quantity: qty });
+    onAdd({ sku: product.sku, shape, size, grit, orderType, quantity: qty });
     setQty(1);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
@@ -175,6 +192,11 @@ function ProductCard({
         >
           {product.tier}
         </span>
+        {isInactive && (
+          <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-200">
+            Available Q4 2026
+          </span>
+        )}
       </div>
 
       <div className="p-5 flex flex-col gap-4 flex-grow">
@@ -200,13 +222,22 @@ function ProductCard({
           </p>
         </div>
 
-        {(product.shapes?.length || product.sizes?.length) && (
+        {(product.shapes?.length || product.sizes?.length || product.grits?.length) && (
           <div className="space-y-3">
             {product.shapes?.length ? (
               <OptionChips label="Shape" options={product.shapes} value={shape} onChange={setShape} />
             ) : null}
             {product.sizes?.length ? (
               <OptionChips label="Size" options={product.sizes} value={size} onChange={setSize} />
+            ) : null}
+            {product.grits?.length ? (
+              <OptionChips
+                label="Grit"
+                options={product.grits}
+                value={grit}
+                onChange={setGrit}
+                dotClassFor={(g) => GRIT_DOT[g]}
+              />
             ) : null}
           </div>
         )}
@@ -263,7 +294,9 @@ function ProductCard({
                 justAdded ? 'bg-emerald-600' : (isOutOfStock ? 'bg-slate-400 cursor-not-allowed' : 'bg-blue-950 hover:bg-blue-900')
               }`}
             >
-              {isOutOfStock ? (
+              {isInactive ? (
+                'Out of stock — available Q4 2026'
+              ) : isOutOfStock ? (
                 'Out of Stock'
               ) : justAdded ? (
                 <>
@@ -277,7 +310,7 @@ function ProductCard({
             </button>
           </div>
           
-          {!isOutOfStock && availableStock !== undefined && availableStock <= 10 && (
+          {!isInactive && !isOutOfStock && availableStock !== undefined && availableStock <= 10 && (
             <p className="text-[10px] font-bold text-amber-700 text-center mt-1">
               Only {availableStock} {availableStock === 1 ? 'pack' : 'packs'} in stock
             </p>
@@ -398,7 +431,7 @@ export default function OrderPage({
     });
 
   const items: CartInput[] = useMemo(
-    () => cart.map(({ sku, shape, size, orderType, quantity }) => ({ sku, shape, size, orderType, quantity })),
+    () => cart.map(({ sku, shape, size, grit, orderType, quantity }) => ({ sku, shape, size, grit, orderType, quantity })),
     [cart],
   );
   const hasItems = items.length > 0;
@@ -543,6 +576,17 @@ export default function OrderPage({
                 })}
               </div>
 
+              {PRODUCTS.some((p) => p.grits?.length) && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-6 text-[11px] font-semibold text-slate-500">
+                  <span className="uppercase tracking-wider text-slate-400">Grit color code (ISO):</span>
+                  {([['Extra Fine (XF)', 'bg-yellow-400'], ['Fine (F)', 'bg-red-500'], ['Medium (M)', 'bg-blue-600'], ['Coarse (C)', 'bg-green-600']] as const).map(([label, dot]) => (
+                    <span key={label} className="inline-flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${dot}`} /> {label}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {filtered.length === 0 ? (
                 <div className="text-center py-16 bg-white border border-slate-200 rounded-xl">
                   <Info className="h-10 w-10 text-slate-300 mx-auto mb-3" />
@@ -615,7 +659,7 @@ export default function OrderPage({
                       const lineTotalCents =
                         comp?.lines[idx]?.lineTotalCents ??
                         unitAmountCentsFor(product, l.orderType) * l.quantity;
-                      const variant = [l.shape, l.size].filter(Boolean).join(' / ');
+                      const variant = [l.shape, l.size, l.grit].filter(Boolean).join(' / ');
                       return (
                         <div key={key} className="flex gap-3">
                           <img

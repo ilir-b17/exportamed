@@ -54,10 +54,10 @@ export async function fetchInventoryStock(env: ZohoEnv): Promise<Record<string, 
   if (!env.ZOHO_CLIENT_ID || !env.ZOHO_CLIENT_SECRET || !env.ZOHO_REFRESH_TOKEN || !env.ZOHO_ORGANIZATION_ID) {
     console.warn("Zoho environment variables missing. Returning mock inventory for now.");
     return {
-      "ORD-DIA-10": 100,
-      "ORD-DIA-05": 50,
-      "ORD-ZIR-10": 0, // Out of stock example
-      "ORD-SCD-05": 20,
+      "FG-801": 100,
+      "FG-856": 50,
+      "FG-862": 0, // Out of stock example
+      "FG-847": 20,
     };
   }
 
