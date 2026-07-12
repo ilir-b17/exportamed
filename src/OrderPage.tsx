@@ -340,6 +340,9 @@ export default function OrderPage({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Below lg the summary panel becomes a slide-up drawer opened from the
+  // floating cart bar; on desktop it is always visible as the sidebar.
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   const addToCart = (line: CartLine) => {
     setError(null);
@@ -449,6 +452,17 @@ export default function OrderPage({
   const hasMonthly = comp?.hasMonthly ?? false;
   const hasOneTime = comp?.hasOneTime ?? false;
 
+  // Close the drawer if the last item is removed, and lock page scroll behind it.
+  useEffect(() => {
+    if (!hasItems) setMobileCartOpen(false);
+  }, [hasItems]);
+  useEffect(() => {
+    document.body.style.overflow = mobileCartOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileCartOpen]);
+
   return (
     <div className="bg-slate-50 min-h-screen">
       <section className="bg-white border-b border-slate-200 px-6 pt-[120px] pb-6 lg:px-8">
@@ -554,12 +568,41 @@ export default function OrderPage({
               )}
             </div>
 
-            {/* Order summary */}
-            <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-24 bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
+            {/* Backdrop behind the mobile cart drawer */}
+            {mobileCartOpen && (
+              <div
+                className="fixed inset-0 z-[70] bg-slate-950/50 backdrop-blur-sm lg:hidden"
+                onClick={() => setMobileCartOpen(false)}
+                aria-hidden="true"
+              />
+            )}
+
+            {/* Order summary: sticky sidebar on desktop, slide-up drawer below lg */}
+            <div
+              className={`lg:col-span-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[80] max-lg:transition-transform max-lg:duration-300 max-lg:ease-out ${
+                mobileCartOpen ? 'max-lg:translate-y-0' : 'max-lg:translate-y-full max-lg:pointer-events-none'
+              }`}
+            >
+              <div
+                className="lg:sticky lg:top-24 bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5 max-lg:rounded-b-none max-lg:rounded-t-2xl max-lg:border-0 max-lg:shadow-2xl max-lg:max-h-[85vh] max-lg:overflow-y-auto"
+                style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+                role="dialog"
+                aria-label="Order summary"
+              >
+                {/* Grab handle (mobile only) */}
+                <div className="lg:hidden flex justify-center -mt-2 mb-1">
+                  <div className="h-1 w-10 rounded-full bg-slate-200" />
+                </div>
                 <div className="flex items-center gap-2 text-slate-900">
                   <ShoppingCart className="h-5 w-5 text-blue-950" />
                   <h2 className="text-lg font-bold">Order Summary</h2>
+                  <button
+                    onClick={() => setMobileCartOpen(false)}
+                    aria-label="Close cart"
+                    className="ml-auto lg:hidden p-2 -mr-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 bg-transparent border-none cursor-pointer transition-colors"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
                 </div>
 
                 {hasItems ? (
@@ -738,20 +781,18 @@ export default function OrderPage({
         </div>
       </section>
 
-      {/* Floating mobile cart checkout bar */}
-      {hasItems && (
-        <div 
+      {/* Floating mobile cart bar — opens the cart drawer */}
+      {hasItems && !mobileCartOpen && (
+        <div
           className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] lg:hidden z-[60] transition-all"
           style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
         >
           <button
-            onClick={() => {
-              window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-            }}
+            onClick={() => setMobileCartOpen(true)}
             className="w-full inline-flex items-center justify-between rounded bg-blue-950 px-5 py-3.5 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition-transform cursor-pointer border-none"
           >
             <span className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4" /> 
+              <ShoppingCart className="h-4 w-4" />
               View Cart ({cart.reduce((s, c) => s + c.quantity, 0)})
             </span>
             <span>{formatUsd(comp?.dueTodayCents ?? 0)}</span>
