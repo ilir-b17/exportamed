@@ -487,13 +487,15 @@ export default function OrderPage({
       <section className="py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           {IS_PLACEHOLDER_CATALOG && (
-            <div className="mb-8 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-              <Info className="h-5 w-5 shrink-0 mt-0.5" />
-              <p className="text-sm leading-relaxed">
-                <span className="font-bold">Sample pricing — not final.</span> These are
-                placeholder products for testing the ordering flow. The real catalog, variants,
-                and prices will follow supplier negotiation.
-              </p>
+            <div className="mb-8 flex items-start gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-5 text-amber-900 shadow-sm">
+              <Info className="h-6 w-6 shrink-0 mt-0.5" />
+              <div className="text-sm leading-relaxed">
+                <p className="font-bold text-base mb-1">Sample pricing — not final. Pre-orders open Q4 2026.</p>
+                <p>
+                  These are placeholder products for testing the ordering flow. The real catalog,
+                  variants, and prices will follow supplier negotiation.
+                </p>
+              </div>
             </div>
           )}
 

@@ -814,7 +814,7 @@ export default function App() {
                 >
                   <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
                   <div className="space-y-3 text-center md:text-left z-10">
-                    <h3 className="text-xl sm:text-2xl font-bold">See Live Pricing &amp; Order Online</h3>
+                    <h3 className="text-xl sm:text-2xl font-bold">Preview the catalog &amp; pilot pricing</h3>
                     <p className="text-slate-300 text-sm sm:text-base max-w-2xl font-light">
                       Browse the full range, pick your shapes and sizes, and check out securely — one-time or a money-saving monthly refill.
                     </p>
@@ -868,7 +868,7 @@ export default function App() {
                       <h3 className="text-xl font-bold mb-2">Partner Benefits</h3>
                       <ul className="space-y-3 mt-4 text-sm text-slate-300">
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> High-volume tiered pricing with substantial margins</li>
-                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Direct European manufacturing & ISO/FDA certifications</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Direct sourcing from FDA-registered European manufacturers (ISO 13485)</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Custom blister packaging & OEM/ODM white-label options</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Priority fulfillment and dedicated account management</li>
                       </ul>
@@ -1033,6 +1033,10 @@ export default function App() {
                   ExportaMed ("we," "our," or "us") operates as a pre-commercial market validation project. We are committed to protecting your privacy and handling your data transparently in accordance with the General Data Protection Regulation (GDPR).
                 </p>
 
+                <p className="leading-relaxed">
+                  This website is operated by Exportamed, Co., an Illinois corporation. For users in the United States, personal data is handled in accordance with applicable US federal and Illinois law.
+                </p>
+
                 <section className="pt-6">
                   <h2 className="text-xl font-bold text-slate-900 mb-4">1. Data We Collect</h2>
                   <p className="mb-4">When you interact with our platform or submit an inquiry through our forms, we may collect the following information:</p>
@@ -1061,7 +1065,7 @@ export default function App() {
 
                 <section className="pt-6">
                   <h2 className="text-xl font-bold text-slate-900 mb-4">4. Your Rights Under GDPR</h2>
-                  <p className="mb-4">As a user located in the European Union or interacting with an EU-managed concept, you hold the following rights regarding your data:</p>
+                  <p className="mb-4">As a user located in the European Union, you hold the following rights regarding your data:</p>
                   <ul className="list-disc pl-5 space-y-2 mb-8 marker:text-slate-400">
                     <li><strong>Right to Access:</strong> You can request a copy of the data we hold about you.</li>
                     <li><strong>Right to Rectification:</strong> You can request that we correct inaccurate information.</li>
@@ -1105,7 +1109,7 @@ export default function App() {
                   <CheckCircle2 className="h-8 w-8 text-emerald-600" />
                 </div>
                 <h3 className="text-2xl font-bold text-slate-900 mb-2">Thank you for your message</h3>
-                <p className="text-slate-600 mb-8">The message is sent. A trade desk agent will reply within 24 hours.</p>
+                <p className="text-slate-600 mb-8">The message is sent. We reply within one business day.</p>
                 <button 
                   onClick={() => {
                     setIsMessageSent(false);
@@ -1251,7 +1255,11 @@ export default function App() {
           <div className="mt-2 border-t border-white/10 pt-2 flex flex-col gap-4">
             <p className="text-xs text-slate-500 max-w-4xl mx-auto text-center leading-relaxed">
               <span className="text-slate-400 font-semibold uppercase tracking-wider mr-1">Disclaimer:</span> 
-              ExportaMed is currently undergoing pre-commercial validation and corporate formation. This digital catalog serves exclusively as a portfolio showcase for market research and evaluation. No commercial distribution, data-selling, or trading is currently active.
+              ExportaMed is in pre-launch. This catalog shows sample products and pilot pricing for evaluation; commercial fulfillment begins after our FDA importer registration takes effect (expected Q4 2026).
+            </p>
+            <p className="text-xs text-slate-500 text-center">
+              ExportaMed is the trade name of Exportamed, Co., an Illinois corporation · Lindenhurst, IL ·{' '}
+              <a href="mailto:office@exportamed.com" className="hover:text-slate-300 transition-colors">office@exportamed.com</a>
             </p>
             <p className="text-center text-sm text-slate-500">
               © 2026 ExportaMed. All rights reserved.
@@ -1330,7 +1338,7 @@ export default function App() {
                   <div className="border border-slate-150 rounded-lg p-4 bg-slate-50">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 font-mono">COMPLIANCE CERTIFICATES</h4>
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {((activeModalProduct as any).certifications || ['CE Marking', 'ISO 13485']).map((cert: string) => (
+                      {((activeModalProduct as any).certifications || ['CE-marked', 'ISO 13485']).map((cert: string) => (
                         <span key={cert} className="inline-flex items-center gap-1 bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">
                           <Check className="h-3 w-3 text-emerald-600" /> {cert}
                         </span>

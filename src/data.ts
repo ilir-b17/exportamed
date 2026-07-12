@@ -28,7 +28,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'Selected natural diamond crystals are galvanically bonded to the blank in a single even layer, so the bur cuts the same from first use to last. Runs true at high rotational speeds with minimal vibration. European-made; autoclavable to 135°C and supplied in multiple grits.',
     origin: 'European Union',
     packSize: '5 burs per blister pack',
-    certifications: ['CE 0123', 'FDA Cleared', 'ISO 13485'],
+    certifications: ['CE-marked', 'Class I (510(k)-exempt)', 'ISO 13485'],
     keySpec: '135°C Autoclavable, Multi-grit Selection',
     image: '/diamond-bur-sphere.png'
   },
@@ -41,7 +41,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'Milled from a single piece of tungsten carbide — no brazed joint to break or run off-center. The blade geometry clears debris quickly and keeps chatter low during high-speed operative work. European-made.',
     origin: 'European Union',
     packSize: '5 burs per pack',
-    certifications: ['CE Certified', 'ISO 13485', 'FDA Cleared'],
+    certifications: ['CE-marked', 'ISO 13485', 'Class I (510(k)-exempt)'],
     keySpec: 'One-piece construction, Anti-vibration blade geometry',
     image: '/tungsten-carbite-bur.png'
   },
@@ -54,7 +54,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'Diamond- and carbide-coated milling tools sized for common CAD/CAM milling units. Built to hold margins crisp and surfaces smooth across long milling cycles, with tool life to match digital lab throughput on zirconia, lithium disilicate, and PMMA.',
     origin: 'European Union',
     packSize: '3 burs per autoclavable cassette',
-    certifications: ['ISO 13485', 'CE 0123', 'FDA Cleared'],
+    certifications: ['ISO 13485', 'CE-marked', 'Class I (510(k)-exempt)'],
     keySpec: 'Optimized for CAD/CAM milling systems, Extended tool life',
     image: '/CADCAM-milling-bur.jpg'
   },
@@ -67,7 +67,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'Hardened surgical steel with an aggressive but controllable cut — suited to dentin removal, pediatric work, and gross reduction with low-speed handpieces.',
     origin: 'European Union',
     packSize: '10 burs per pack',
-    certifications: ['CE Certified', 'ISO 13485', 'FDA Cleared'],
+    certifications: ['CE-marked', 'ISO 13485', 'Class I (510(k)-exempt)'],
     keySpec: 'Durable surgical steel, optimal for low-speed handpieces',
     image: '/Steel-bur.png'
   },
@@ -80,7 +80,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'A sequential finishing system: work from coarse to fine to reach a high-gloss, enamel-like surface on composites and ceramics without micro-fractures. Autoclavable and reusable.',
     origin: 'European Union',
     packSize: '12 polishers per assortment',
-    certifications: ['CE Certified', 'ISO 13485', 'FDA Cleared'],
+    certifications: ['CE-marked', 'ISO 13485', 'Class I (510(k)-exempt)'],
     keySpec: 'Diamond-impregnated silicone, Autoclavable',
     image: '/abrasives-and-polishers.png'
   },
@@ -93,7 +93,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'Spirally arranged barbs grip pulp tissue securely so it comes out whole, reducing the risk of canal blockage. European-made stainless steel with color-coded handles for quick size identification.',
     origin: 'European Union',
     packSize: '10 broaches per pack',
-    certifications: ['CE Certified', 'ISO 13485', 'FDA Cleared'],
+    certifications: ['CE-marked', 'ISO 13485', 'Class I (510(k)-exempt)'],
     keySpec: 'Stainless steel, color-coded handles',
     image: '/pulp-extractor.jpg'
   },
@@ -106,7 +106,7 @@ export const PRODUCTS: Product[] = [
     longDescription: 'A ten-piece restorative set in autoclavable surgical stainless steel with ergonomic handles. Covers placement, shaping, and finishing of direct restorations, with the tactile feedback fine restorative work demands.',
     origin: 'European Union',
     packSize: '10 instruments per set',
-    certifications: ['CE 0123', 'FDA 510(k)', 'ISO 13485'],
+    certifications: ['CE-marked', 'Class I (510(k)-exempt)', 'ISO 13485'],
     keySpec: 'Autoclavable stainless steel, Ergonomic handle design',
     image: '/operative-instruments.jpg'
   }

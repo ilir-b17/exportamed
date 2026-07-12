@@ -27,7 +27,7 @@ export function OrderSuccessPage({ navigateTo }: { navigateTo: (page: Page) => v
       <p className="text-slate-600 leading-relaxed mb-8">
         Thank you — your order is confirmed and a receipt has been emailed to you. If you
         chose a monthly refill, your plan is now active and you can manage or cancel it any
-        time. Our trade desk will confirm dispatch shortly. For questions, contact{' '}
+        time. We'll confirm by email. For questions, contact{' '}
         <a
           href="mailto:office@exportamed.com"
           className="font-semibold text-blue-900 hover:underline"
