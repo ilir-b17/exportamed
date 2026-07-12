@@ -25,7 +25,7 @@ export function OrderSuccessPage({ navigateTo }: { navigateTo: (page: Page) => v
       </div>
       <h1 className="text-2xl font-bold text-slate-900 mb-2">Order received</h1>
       <p className="text-slate-600 leading-relaxed mb-8">
-        Thank you — your order is confirmed and a receipt has been emailed to you. If you
+        Thank you! Your order is confirmed and a receipt has been emailed to you. If you
         chose a monthly refill, your plan is now active and you can manage or cancel it any
         time. We'll confirm by email. For questions, contact{' '}
         <a
@@ -63,7 +63,7 @@ export function OrderCancelledPage({ navigateTo }: { navigateTo: (page: Page) =>
       <h1 className="text-2xl font-bold text-slate-900 mb-2">Checkout cancelled</h1>
       <p className="text-slate-600 leading-relaxed mb-8">
         No payment was taken and you have not been charged. Your cart was cleared when you
-        left the page — you're welcome to start a new order any time.
+        left the page. You're welcome to start a new order any time.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <button

@@ -217,7 +217,7 @@ export function computeCart(items: CartInput[], stockMap?: Record<string, number
     const label = variantLabel(shape, size, grit);
     lines.push({
       sku: product.sku,
-      name: label ? `${product.name} — ${label}` : product.name,
+      name: label ? `${product.name} (${label})` : product.name,
       shape,
       size,
       grit,

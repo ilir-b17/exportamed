@@ -549,7 +549,7 @@ export default function App() {
                   US market entry for European manufacturers of medical and dental consumables
                 </motion.h1>
                 <motion.p variants={fadeUpText} className="text-lg leading-relaxed text-slate-600 mb-10 max-w-3xl mx-auto font-normal">
-                  ExportaMed is a US-incorporated distribution partner. We buy your products, act as the US importer, and sell into American clinics — you manufacture, we handle the US side.
+                  ExportaMed is a US-incorporated distribution partner. We buy your products, act as the US importer, and sell into American clinics. You manufacture, we handle the US side.
                 </motion.p>
 
                 <motion.div variants={fadeUpText} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -602,7 +602,7 @@ export default function App() {
                         Your Gateway to the US Market
                       </h2>
                       <p className="mt-4 text-lg leading-relaxed text-slate-600">
-                        Entering the US means new regulatory filings, import logistics, and an unfamiliar commercial landscape — without a US entity of your own. ExportaMed takes that on as your dedicated US distribution partner, so you sell into America without building an export department.
+                        Entering the US means new regulatory filings, import logistics, and an unfamiliar commercial landscape, all without a US entity of your own. ExportaMed takes that on as your dedicated US distribution partner, so you sell into America without building an export department.
                       </p>
                     </div>
 
@@ -614,7 +614,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">One US Counterparty</h3>
-                          <p className="mt-1 text-sm text-slate-600">You sell to a single US company on agreed terms — one contract, one invoice, no chasing end customers across the Atlantic.</p>
+                          <p className="mt-1 text-sm text-slate-600">You sell to a single US company on agreed terms: one contract, one invoice, no chasing end customers across the Atlantic.</p>
                         </div>
                       </div>
 
@@ -634,7 +634,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">Selective Distribution</h3>
-                          <p className="mt-1 text-sm text-slate-600">Your products are placed deliberately, through channels agreed with you — not dumped into every marketplace.</p>
+                          <p className="mt-1 text-sm text-slate-600">Your products are placed deliberately, through channels agreed with you, not dumped into every marketplace.</p>
                         </div>
                       </div>
                     </div>
@@ -671,7 +671,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">Direct from the Factory</h3>
-                          <p className="mt-1 text-sm text-slate-600">We buy straight from certified European manufacturers — no secondary brokers in the chain, so pricing stays competitive.</p>
+                          <p className="mt-1 text-sm text-slate-600">We buy straight from certified European manufacturers. No secondary brokers in the chain, so pricing stays competitive.</p>
                         </div>
                       </div>
 
@@ -681,7 +681,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">Complete Documentation</h3>
-                          <p className="mt-1 text-sm text-slate-600">Shipments travel with their manufacturer documentation — Declaration of Conformity and ISO certificates.</p>
+                          <p className="mt-1 text-sm text-slate-600">Shipments travel with their manufacturer documentation: Declaration of Conformity and ISO certificates.</p>
                         </div>
                       </div>
 
@@ -691,7 +691,7 @@ export default function App() {
                         </div>
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">High-Rotation Consumables</h3>
-                          <p className="mt-1 text-sm text-slate-600">We focus on what clinics reorder constantly — diamond, carbide, and steel burs, polishers, and endodontic instruments.</p>
+                          <p className="mt-1 text-sm text-slate-600">We focus on what clinics reorder constantly: diamond, carbide, and steel burs, polishers, and endodontic instruments.</p>
                         </div>
                       </div>
                     </div>
@@ -747,7 +747,7 @@ export default function App() {
                       </div>
                       <h3 className="text-lg font-bold text-slate-900 mb-3">Diamond, Carbide &amp; Steel Burs</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        Our core line: electroplated diamond burs, one-piece tungsten carbide, and hardened steel burs — in the shapes and ISO sizes used daily in operative dentistry.
+                        Our core line: electroplated diamond burs, one-piece tungsten carbide, and hardened steel burs, in the shapes and ISO sizes used daily in operative dentistry.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-950">
@@ -768,7 +768,7 @@ export default function App() {
                       </div>
                       <h3 className="text-lg font-bold text-slate-900 mb-3">Endodontics</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        Barbed stainless-steel broaches for intact pulp removal — the first of a growing endodontic line, expanding as new supplier agreements close.
+                        Barbed stainless-steel broaches for intact pulp removal. The endodontic line expands as new supplier agreements close.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-700">
@@ -789,7 +789,7 @@ export default function App() {
                       </div>
                       <h3 className="text-lg font-bold text-slate-900 mb-3">Polishers &amp; Abrasives</h3>
                       <p className="text-slate-600 text-sm leading-relaxed">
-                        Diamond-impregnated silicone polishers and abrasive assortments for composite and ceramic finishing — coarse grit through high-gloss.
+                        Diamond-impregnated silicone polishers and abrasive assortments for composite and ceramic finishing, from coarse grit through high-gloss.
                       </p>
                     </div>
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-800">
@@ -810,7 +810,7 @@ export default function App() {
                   <div className="space-y-3 text-center md:text-left z-10">
                     <h3 className="text-xl sm:text-2xl font-bold">Preview the catalog &amp; pilot pricing</h3>
                     <p className="text-slate-300 text-sm sm:text-base max-w-2xl font-light">
-                      Browse the full range, pick your shapes and sizes, and check out securely — one-time or a money-saving monthly refill.
+                      Browse the full range, pick your shapes and sizes, and check out securely, one-time or as a money-saving monthly refill.
                     </p>
                   </div>
                   <button
@@ -864,7 +864,7 @@ export default function App() {
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> High-volume tiered pricing</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Direct sourcing from FDA-registered European manufacturers (ISO 13485)</li>
                         <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Custom blister packaging & OEM/ODM white-label options</li>
-                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Founder-led account management — you deal with a principal, not a ticket queue.</li>
+                        <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400 mt-0.5" /> Founder-led account management: you deal with a principal, not a ticket queue.</li>
                       </ul>
                       <a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="mt-6 w-full block text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded transition-colors">
                         Inquire About Partnerships
@@ -882,7 +882,7 @@ export default function App() {
                 <div className="mb-12 max-w-3xl">
                   <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Our Manufacturing Lines</h2>
                   <p className="mt-2 text-slate-600 text-lg leading-relaxed">
-                    Sample lines shown for evaluation — the range expands as supplier agreements are finalized.
+                    Sample lines shown for evaluation. The range expands as supplier agreements are finalized.
                   </p>
                 </div>
 
@@ -1087,7 +1087,7 @@ export default function App() {
               Tell Us What You Need
             </h2>
             <p className="text-lg leading-relaxed text-slate-600 max-w-2xl mx-auto">
-              A manufacturer looking for export support, or a clinic or distributor sourcing consumables — send the details and we'll reply within one business day.
+              Whether you're a manufacturer looking for export support or a clinic or distributor sourcing consumables, send the details and we'll reply within one business day.
             </p>
           </div>
           
@@ -1208,7 +1208,7 @@ export default function App() {
                       id="message" 
                       rows={6} 
                       className="block w-full rounded border-slate-300 py-3 px-4 text-slate-900 ring-1 ring-inset ring-slate-200 focus:ring-2 focus:ring-inset focus:ring-blue-900 sm:text-sm bg-white transition-all resize-none outline-none font-sans" 
-                      placeholder="Products, quantities, or target markets — whatever helps us respond precisely..."
+                      placeholder="Products, quantities, target markets, and anything else that helps us respond precisely..."
                       required
                     ></textarea>
                   </div>

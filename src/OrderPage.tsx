@@ -295,7 +295,7 @@ function ProductCard({
               }`}
             >
               {isInactive ? (
-                'Out of stock — available Q4 2026'
+                'Out of stock, available Q4 2026'
               ) : isOutOfStock ? (
                 'Out of Stock'
               ) : justAdded ? (
@@ -523,11 +523,8 @@ export default function OrderPage({
             <div className="mb-8 flex items-start gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-5 text-amber-900 shadow-sm">
               <Info className="h-6 w-6 shrink-0 mt-0.5" />
               <div className="text-sm leading-relaxed">
-                <p className="font-bold text-base mb-1">Sample pricing — not final. Pre-orders open Q4 2026.</p>
-                <p>
-                  These are placeholder products for testing the ordering flow. The real catalog,
-                  variants, and prices will follow supplier negotiation.
-                </p>
+                <p className="font-bold text-base mb-1">Sample pricing, not final. Pre-orders open Q4 2026.</p>
+                <p>These are placeholder products for testing the ordering flow.</p>
               </div>
             </div>
           )}
@@ -670,7 +667,7 @@ export default function OrderPage({
                           />
                           <div className="flex-grow min-w-0">
                             <p className="text-xs font-bold text-slate-800 leading-snug truncate">
-                              {product.name.split(' — ')[0]}
+                              {product.name}
                             </p>
                             {variant && <p className="text-[11px] text-slate-500 truncate">{variant}</p>}
                             <div className="mt-1 flex items-center gap-2">

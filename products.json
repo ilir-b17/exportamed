@@ -4,7 +4,7 @@
   "products": [
     {
       "sku": "FG-801",
-      "name": "Diamond Bur 801 — Round (FG)",
+      "name": "Diamond Bur 801 Round (FG)",
       "category": "Diamond Burs",
       "description": "Round diamond for caries excavation and access openings. Controlled cutting at low and high speed.",
       "packSize": "5 burs per pack",
@@ -17,9 +17,9 @@
     },
     {
       "sku": "FG-856",
-      "name": "Diamond Bur 856 — Round-End Taper (FG)",
+      "name": "Diamond Bur 856 Round-End Taper (FG)",
       "category": "Diamond Burs",
-      "description": "The crown-prep workhorse — axial reduction and chamfer margins in one instrument.",
+      "description": "The crown-prep workhorse: axial reduction and chamfer margins in one instrument.",
       "packSize": "5 burs per pack",
       "pricePerPack": 20.0,
       "tier": "value",
@@ -30,7 +30,7 @@
     },
     {
       "sku": "FG-847",
-      "name": "Diamond Bur 847 — Flat-End Taper (FG)",
+      "name": "Diamond Bur 847 Flat-End Taper (FG)",
       "category": "Diamond Burs",
       "description": "Tapered walls with a flat floor for shoulder-margin crown preparations.",
       "packSize": "5 burs per pack",
@@ -43,7 +43,7 @@
     },
     {
       "sku": "FG-837",
-      "name": "Diamond Bur 837 — Flat-End Cylinder (FG)",
+      "name": "Diamond Bur 837 Flat-End Cylinder (FG)",
       "category": "Diamond Burs",
       "description": "Parallel-wall cavity preparation and removal of old restorations.",
       "packSize": "5 burs per pack",
@@ -56,7 +56,7 @@
     },
     {
       "sku": "FG-368",
-      "name": "Diamond Bur 368 — Football (FG)",
+      "name": "Diamond Bur 368 Football (FG)",
       "category": "Diamond Burs",
       "description": "Occlusal and lingual reduction; anterior palatal contouring.",
       "packSize": "5 burs per pack",
@@ -69,7 +69,7 @@
     },
     {
       "sku": "FG-862",
-      "name": "Diamond Bur 862 — Flame (FG)",
+      "name": "Diamond Bur 862 Flame (FG)",
       "category": "Diamond Burs",
       "description": "Interproximal work and margin refinement where access is tight.",
       "packSize": "5 burs per pack",
@@ -82,7 +82,7 @@
     },
     {
       "sku": "FG-878",
-      "name": "Diamond Bur 878 — Torpedo (FG)",
+      "name": "Diamond Bur 878 Torpedo (FG)",
       "category": "Diamond Burs",
       "description": "Self-limiting chamfer margins and axial wall finishing.",
       "packSize": "5 burs per pack",
@@ -95,7 +95,7 @@
     },
     {
       "sku": "FG-859",
-      "name": "Diamond Bur 859 — Pointed Cone (FG)",
+      "name": "Diamond Bur 859 Pointed Cone (FG)",
       "category": "Diamond Burs",
       "description": "Veneer preparation, embrasures, and fine surface finishing.",
       "packSize": "5 burs per pack",
