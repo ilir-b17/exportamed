@@ -211,7 +211,9 @@ async function setupVite() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    // extensions: serve the prerendered /order -> order.html etc., matching
+    // how Cloudflare Pages resolves extensionless routes in production.
+    app.use(express.static(distPath, { extensions: ["html"] }));
     app.get("*", (req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });

@@ -10,8 +10,8 @@ const app = (
   </StrictMode>
 );
 
-// Production HTML is prerendered by scripts/prerender.mjs — hydrate over it.
-// In dev (and on non-prerendered routes' hard loads) the mount is empty.
+// Production HTML for every route is prerendered by scripts/prerender.mjs —
+// hydrate over it. In dev (and on unknown paths' hard loads) the mount is empty.
 if (rootEl.hasChildNodes()) {
   hydrateRoot(rootEl, app);
 } else {

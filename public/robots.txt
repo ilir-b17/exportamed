@@ -1,0 +1,6 @@
+# All crawlers welcome, including AI crawlers (GPTBot, ClaudeBot,
+# Google-Extended, PerplexityBot, etc.).
+User-agent: *
+Allow: /
+
+Sitemap: https://exportamed.com/sitemap.xml

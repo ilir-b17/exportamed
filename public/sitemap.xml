@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- /order/success and /order/cancelled are intentionally omitted: they are
+     Stripe checkout redirect targets and carry a noindex meta tag. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://exportamed.com/</loc>
+    <lastmod>2026-07-16</lastmod>
+  </url>
+  <url>
+    <loc>https://exportamed.com/order</loc>
+    <lastmod>2026-07-16</lastmod>
+  </url>
+  <url>
+    <loc>https://exportamed.com/privacy</loc>
+    <lastmod>2026-07-16</lastmod>
+  </url>
+</urlset>

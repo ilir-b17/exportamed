@@ -47,27 +47,34 @@ export type Page =
   | 'order-success'
   | 'order-cancelled';
 
-// Map the browser URL path to a page. Only the /order routes are URL-addressable
-// (so Stripe's redirect back to /order/success lands correctly); home, catalogue
-// and privacy remain state-only, as before.
-function pageFromPath(): Page {
-  if (typeof window === 'undefined') return 'home';
-  switch (window.location.pathname) {
+// Map a URL path to a page. The /order routes are URL-addressable (so Stripe's
+// redirect back to /order/success lands correctly) and /privacy has its own URL
+// so the policy is reachable and indexable; home and catalogue remain state-only.
+// During SSG (scripts/prerender.mjs) the path is passed in explicitly.
+function pageFromPath(pathname?: string): Page {
+  const raw =
+    pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  // Tolerate trailing slashes (e.g. hosting-level redirects to /order/).
+  const path = raw.replace(/\/+$/, '') || '/';
+  switch (path) {
     case '/order':
       return 'order';
     case '/order/success':
       return 'order-success';
     case '/order/cancelled':
       return 'order-cancelled';
+    case '/privacy':
+      return 'privacy';
     default:
       return 'home';
   }
 }
 
-const ORDER_PATHS: Partial<Record<Page, string>> = {
+const URL_PATHS: Partial<Record<Page, string>> = {
   order: '/order',
   'order-success': '/order/success',
   'order-cancelled': '/order/cancelled',
+  privacy: '/privacy',
 };
 
 // Map a showcase product name to a search keyword for the /order page, so
@@ -332,8 +339,8 @@ function InteractiveNetBackground() {
   );
 }
 
-export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>(pageFromPath());
+export default function App({ ssrPath }: { ssrPath?: string } = {}) {
+  const [currentPage, setCurrentPage] = useState<Page>(() => pageFromPath(ssrPath));
   const [orderQuery, setOrderQuery] = useState('');
   // Manufacturer export is the primary audience — pre-select it in the form.
   const [inquiryType, setInquiryType] = useState<string>('export');
@@ -366,8 +373,8 @@ export default function App() {
     setCurrentPage(page);
     setOrderQuery(query);
     setMobileMenuOpen(false);
-    // Sync the URL for /order routes; restore "/" for the state-only pages.
-    const targetPath = ORDER_PATHS[page] ?? '/';
+    // Sync the URL for the URL-addressable routes; restore "/" for the state-only pages.
+    const targetPath = URL_PATHS[page] ?? '/';
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
